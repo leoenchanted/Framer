@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frame.OS - 极简摄影边框工坊</title>
+    <!-- 引入高质感工业风与点阵字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- 引入 Fabric.js, EXIF.js 和 ColorThief -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #f4f4f4;
+            --surface: #ffffff;
+            --text-dark: #000000;
+            --text-muted: #666666;
+            --nothing-red: #ff2a2a;
+            --border-thick: 4px;
+            --radius-large: 24px;
+            --radius-md: 14px;
+            --shadow-hard: 8px 8px 0px #000000;
+            --shadow-soft: 4px 4px 0px #000000;
+            --transition-snap: all 0.15s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+            background-color: var(--bg-main);
+            background-image: radial-gradient(#d0d0d0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* 顶部导航 */
+        header {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border: var(--border-thick) solid var(--text-dark);
+            border-radius: var(--radius-md);
+            padding: 20px 40px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand span {
+            color: var(--nothing-red);
+        }
+
+        .brand::after {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: var(--nothing-red);
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* 视图容器机制 */
+        .view-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            flex-grow: 1;
+            display: flex;
+        }
+
+        .view {
+            width: 100%;
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* 1. 首页：模版市场风格 */
+        .market-title-box {
+            margin-bottom: 30px;
+        }
+        .market-title-box h2 {
+            font-size: 36px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .market-title-box p {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            width: 100%;
+        }
+
+        .template-card {
+            background: var(--surface);
+            border: var(--border-thick) solid var(--text-dark);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-hard);
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition-snap);
+            position: relative;
+        }
+
+        .template-card:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 12px 12px 0px #000000;
+        }
+
+        .template-card:active {
+            transform: translate(2px, 2px);
+            box-shadow: 4px 4px 0px #000000;
+        }
+
+        .card-preview-window {
+            height: 240px;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-bottom: var(--border-thick) solid var(--text-dark);
+            position: relative;
+            background-image: repeating-linear-gradient(45deg, #e5e5e5, #e5e5e5 10px, #eeeeee 10px, #eeeeee 20px);
+        }
+
+        /* 模拟模版效果的外观容器 */
+        .mock-frame {
+            width: 80%;
+            height: 80%;
+            background: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .mock-img {
+            width: 100%;
+            height: 75%;
+            background: #ccc;
+            border-radius: 4px;
+        }
+        .mock-meta {
+            height: 15%;
+            border-top: 1px dashed #999;
+            display: flex;
+            align-items: center;
+            font-size: 8px;
+            font-family: 'Share Tech Mono', monospace;
+            color: #333;
+            overflow: hidden;
+        }
+
+        /* 各个特殊模版的纯CSS样式模拟 */
+        .tmpl-dark { background: #1a1a1a !important; color: white !important;}
+        .tmpl-dark .mock-img { background: #444; }
+        .tmpl-dark .mock-meta { color: #aaa; border-top-color: #555; }
+        .tmpl-gallery { border: 4px double #000 !important; padding: 15px !important; }
+        .tmpl-leica { padding-bottom: 25px !important; position: relative;}
+        .tmpl-leica::after { content: '🔴'; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; }
+
+        .card-info {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+
+        .card-info h3 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .card-info .tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            background: var(--text-dark);
+            color: var(--surface);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        /* 2. 工作台（编辑页）布局 */
+        .workbench-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 40px;
+            width: 100%;
+            align-items: start;
+        }
+
+        /* 左侧操作控制面板 */
+        .control-panel {
+            background: var(--surface);
+            border: var(--border-thick) solid var(--text-dark);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-hard);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px dashed #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        .btn-back {
+            background: none;
+            border: 2px solid var(--text-dark);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-snap);
+        }
+        .btn-back:hover {
+            background: var(--text-dark);
+            color: var(--surface);
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .setting-group label {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .setting-group label::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--nothing-red);
+            border-radius: 50%;
+        }
+
+        /* 现代硬核输入框 */
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 3px solid var(--text-dark);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            transition: var(--transition-snap);
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            box-shadow: 4px 4px 0px var(--text-dark);
+            transform: translate(-2px, -2px);
+        }
+
+        /* 颜色选择器美化 */
+        .color-picker-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: 3px solid var(--text-dark);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+        /* 智能色彩提取组件 */
+        .smart-color-box {
+            background: #f9f9f9;
+            border: 2px dashed #ccc;
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .color-palette {
+            display: flex;
+            gap: 8px;
+        }
+        .palette-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 2px solid var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition-snap);
+        }
+        .palette-dot:hover {
+            transform: scale(1.15);
+        }
+
+        /* 上传及核心大按钮 */
+        .btn-action {
+            width: 100%;
+            padding: 16px;
+            border: 3px solid var(--text-dark);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition-snap);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-upload {
+            background: #ffffff;
+            color: var(--text-dark);
+        }
+        .btn-upload:hover {
+            background: #f0f0f0;
+        }
+        .btn-download {
+            background: var(--text-dark);
+            color: var(--surface);
+        }
+        .btn-download:hover {
+            background: #222222;
+        }
+        .btn-action:active {
+            transform: translate(3px, 3px);
+            box-shadow: 0px 0px 0px #000;
+        }
+
+        input[type="file"] { display: none; }
+
+        /* 右侧画布实时预览区域 */
+        .preview-container {
+            background: var(--surface);
+            border: var(--border-thick) solid var(--text-dark);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-hard);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 600px;
+            position: relative;
+        }
+
+        .canvas-holder {
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        canvas {
+            max-width: 100% !important;
+            height: auto !important;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .empty-state {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-muted);
+            text-align: center;
+            z-index: 5;
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部状态栏式Header -->
+    <header>
+        <div class="brand">FRAME<span>.OS</span></div>
+        <div style="font-family: 'Share Tech Mono', monospace; font-size: 14px; font-weight: 700;">SYS_STATUS: ACTIVE // V1.0.4</div>
+    </header>
+
+    <div class="view-container">
+        
+        <!-- 1. 首页：模版市场 -->
+        <div id="market-view" class="view active">
+            <div class="market-title-box">
+                <h2>选择边框版式 Presets Market</h2>
+                <p>点击下方经过极致视觉调校的模版卡片，即刻进入大师级工作台</p>
+            </div>
+            
+            <div class="template-grid" id="template-grid">
+                <!-- 模版卡片将由JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 2. 编辑页：工作台 -->
+        <div id="workbench-view" class="view">
+            <div class="workbench-layout">
+                
+                <!-- 左侧：参数与操作控制面板 -->
+                <div class="control-panel">
+                    <div class="panel-header">
+                        <button class="btn-back" id="btn-to-market">← 返回市场</button>
+                        <span id="active-template-badge" style="font-size: 12px; font-weight:700; text-transform:uppercase; background:#f0f0f0; padding:4px 8px; border-radius:6px;">经典白边</span>
+                    </div>
+
+                    <!-- 图片上传触发器 -->
+                    <label class="btn-action btn-upload" for="image-loader">
+                        📂 上传摄影原图
+                        <input type="file" id="image-loader" accept="image/jpeg, image/png, image/webp">
+                    </label>
+
+                    <!-- 参数：边框厚度 -->
+                    <div class="setting-group">
+                        <label>基础边框宽度 (Base Padding)</label>
+                        <input type="number" id="input-padding" value="120" step="10" min="20">
+                    </div>
+
+                    <!-- 参数：边框底色 -->
+                    <div class="setting-group">
+                        <label>画布底色 (Border Color)</label>
+                        <div class="color-picker-wrapper">
+                            <input type="color" id="input-bgcolor" value="#ffffff">
+                            <span id="color-hex-text" style="font-family:'Share Tech Mono', monospace; font-size:14px;">#FFFFFF</span>
+                        </div>
+                    </div>
+
+                    <!-- 亮点功能：智能提取颜色面板 -->
+                    <div class="setting-group" id="smart-color-section" style="display:none;">
+                        <label>智能提取画面主色 (Smart Palette)</label>
+                        <div class="smart-color-box">
+                            <div class="color-palette" id="extracted-palette">
+                                <!-- 提取的色块会落在这里 -->
+                            </div>
+                            <span style="font-size:11px; color:var(--text-muted);">点击上述圆点，直接无感切换对应的互补边框色。</span>
+                        </div>
+                    </div>
+
+                    <!-- 参数：EXIF 与文本内容 -->
+                    <div class="setting-group">
+                        <label>文本/EXIF 数据参数 (Text Metadata)</label>
+                        <input type="text" id="input-exif" placeholder="上传照片后将自动解析原始EXIF...">
+                    </div>
+
+                    <!-- 下载导出按钮 -->
+                    <button class="btn-action btn-download" id="btn-download-image">💾 导出原图高清文件</button>
+                </div>
+
+                <!-- 右侧：画布实时高清预览区 -->
+                <div class="preview-container">
+                    <div class="empty-state" id="canvas-empty-state">
+                        <span style="font-size: 50px;">📷</span>
+                        <h3>工作台就绪</h3>
+                        <p>请在左侧上传照片，系统将实时进行重渲染与高级色彩映射</p>
+                    </div>
+                    <div class="canvas-holder">
+                        <canvas id="main-canvas"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 模版市场数据配置 ---
+        const templatesData = [
+            {
+                id: 'classic-white',
+                name: '经典纯白画廊',
+                tag: 'CLASSIC',
+                mockClass: '',
+                config: { padding: 120, bgColor: '#ffffff', textColor: '#000000', font: 'Space Grotesk', extraSpace: 0.05, styleType: 'minimal' }
+            },
+            {
+                id: 'cyber-dark',
+                name: '工业极客暗黑',
+                tag: 'NOTHING DARK',
+                mockClass: 'tmpl-dark',
+                config: { padding: 100, bgColor: '#111111', textColor: '#ffffff', font: 'Share Tech Mono', extraSpace: 0.06, styleType: 'cyber' }
+            },
+            {
+                id: 'vintage-film',
+                name: '复古暖调胶片',
+                tag: 'RETRO FILM',
+                mockClass: 'tmpl-gallery',
+                config: { padding: 130, bgColor: '#FAF6EE', textColor: '#222222', font: 'Georgia', extraSpace: 0.08, styleType: 'vintage' }
+            },
+            {
+                id: 'street-leica',
+                name: '德味硬核参数',
+                tag: 'STREET PRO',
+                mockClass: 'tmpl-leica',
+                config: { padding: 80, bgColor: '#ffffff', textColor: '#000000', font: 'Space Grotesk', extraSpace: 0.12, styleType: 'leica' }
+            }
+        ];
+
+        // --- 全局状态 ---
+        let currentTemplate = templatesData[0];
+        let fabricCanvas = null;
+        let loadedImageObject = null;
+        let currentExifData = "";
+
+        // --- DOM 元素获取 ---
+        const marketView = document.getElementById('market-view');
+        const workbenchView = document.getElementById('workbench-view');
+        const templateGrid = document.getElementById('template-grid');
+        const btnToMarket = document.getElementById('btn-to-market');
+        const activeTemplateBadge = document.getElementById('active-template-badge');
+        
+        const imageLoader = document.getElementById('image-loader');
+        const inputPadding = document.getElementById('input-padding');
+        const inputBgColor = document.getElementById('input-bgcolor');
+        const colorHexText = document.getElementById('color-hex-text');
+        const inputExif = document.getElementById('input-exif');
+        const btnDownload = document.getElementById('btn-download-image');
+        const canvasEmptyState = document.getElementById('canvas-empty-state');
+        const smartColorSection = document.getElementById('smart-color-section');
+        const extractedPaletteContainer = document.getElementById('extracted-palette');
+
+        // --- 初始化构建：渲染模版市场卡片 ---
+        function initTemplateMarket() {
+            templateGrid.innerHTML = '';
+            templatesData.forEach(tmpl => {
+                const card = document.createElement('div');
+                card.className = 'template-card';
+                card.innerHTML = `
+                    <div class="card-preview-window">
+                        <div class="mock-frame ${tmpl.mockClass}">
+                            <div class="mock-img"></div>
+                            <div class="mock-meta">⚡ PREVIEW // CONFIG_${tmpl.id.toUpperCase()}</div>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>${tmpl.name}</h3>
+                        <span class="tag">${tmpl.tag}</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => switchViewToWorkbench(tmpl));
+                templateGrid.appendChild(card);
+            });
+        }
+
+        // --- 视图无缝切换逻辑 ---
+        function switchViewToWorkbench(template) {
+            currentTemplate = template;
+            activeTemplateBadge.innerText = template.name;
+            
+            // 将模版的硬编码配置预填入输入组件
+            inputPadding.value = template.config.padding;
+            inputBgColor.value = template.config.bgColor;
+            colorHexText.innerText = template.config.bgColor.toUpperCase();
+            
+            marketView.classList.remove('active');
+            workbenchView.classList.add('active');
+
+            // 如果当前已经有加载完的图片，立刻基于新模版重新渲染
+            if (loadedImageObject) {
+                renderEngine();
+            }
+        }
+
+        btnToMarket.addEventListener('click', () => {
+            workbenchView.classList.remove('active');
+            marketView.classList.add('active');
+        });
+
+        // --- 初始化 Fabric Canvas 引擎 ---
+        function initCanvasEngine() {
+            fabricCanvas = new fabric.Canvas('main-canvas', {
+                preserveObjectStacking: true,
+                enableRetinaScaling: true
+            });
+        }
+
+        // --- 监听输入组件进行动态响应重绘 ---
+        inputPadding.addEventListener('input', renderEngine);
+        inputBgColor.addEventListener('input', (e) => {
+            colorHexText.innerText = e.target.value.toUpperCase();
+            renderEngine();
+        });
+        inputExif.addEventListener('input', renderEngine);
+
+        // --- 核心逻辑：上传照片处理 + EXIF 解析 + ColorThief 拾色 ---
+        imageLoader.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            canvasEmptyState.style.display = 'none';
+
+            // 1. 调用 EXIF.js 抓取元数据
+            EXIF.getData(file, function() {
+                const make = EXIF.getTag(this, "Make") || "";
+                const model = EXIF.getTag(this, "Model") || "";
+                const fstop = EXIF.getTag(this, "FNumber") ? `f/${EXIF.getTag(this, "FNumber")}` : "";
+                let exposure = EXIF.getTag(this, "ExposureTime") || "";
+                if (exposure && exposure < 1) {
+                    exposure = `1/${Math.round(1 / exposure)}s`;
+                } else if (exposure) {
+                    exposure = `${exposure}s`;
+                }
+                const iso = EXIF.getTag(this, "ISOSpeedRatings") ? `ISO ${EXIF.getTag(this, "ISOSpeedRatings")}` : "";
+                const focal = EXIF.getTag(this, "FocalLength") ? `${parseInt(EXIF.getTag(this, "FocalLength"))}mm` : "";
+
+                let parts = [make, model, focal, fstop, exposure, iso].filter(p => p.trim() !== "");
+                currentExifData = parts.join("  |  ");
+                
+                if (!currentExifData) currentExifData = "SHOT ON FRAME.OS // DIGITAL ARCHIVE";
+                inputExif.value = currentExifData;
+            });
+
+            // 2. 图像安全载入与色彩提取
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imgElement = new Image();
+                imgElement.src = event.target.result;
+                
+                imgElement.onload = function() {
+                    // 触发 ColorThief 提取主色调
+                    try {
+                        const colorThief = new ColorThief();
+                        // 获取调色板（5个核心关联色）
+                        const palette = colorThief.getPalette(imgElement, 5);
+                        renderSmartPalette(palette);
+                        smartColorSection.style.display = 'flex';
+                    } catch (err) {
+                        console.log("ColorThief failed or local restrictions:", err);
+                    }
+
+                    // 转换为 Fabric 对象
+                    fabric.Image.fromURL(event.target.result, function(imgObj) {
+                        loadedImageObject = imgObj;
+                        renderEngine();
+                    });
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // --- 智能色盘生成渲染 ---
+        function renderSmartPalette(palette) {
+            extractedPaletteContainer.innerHTML = '';
+            palette.forEach(rgb => {
+                const hex = "#" + rgb.map(x => {
+                    const hexStr = x.toString(16);
+                    return hexStr.length === 1 ? "0" + hexStr : hexStr;
+                }).join("");
+                
+                const dot = document.createElement('div');
+                dot.className = 'palette-dot';
+                dot.style.backgroundColor = hex;
+                dot.title = `点击将边框切换为此色: ${hex}`;
+                
+                dot.addEventListener('click', () => {
+                    inputBgColor.value = hex;
+                    colorHexText.innerText = hex.toUpperCase();
+                    renderEngine();
+                });
+                extractedPaletteContainer.appendChild(dot);
+            });
+        }
+
+        // --- 核心渲染引擎：处理所有模板排版拓扑 ---
+        function renderEngine() {
+            if (!loadedImageObject) return;
+            
+            fabricCanvas.clear();
+
+            // 基础数轴与参数提取
+            const basePadding = parseInt(inputPadding.value) || 40;
+            const bgColor = inputBgColor.value;
+            const exifText = inputExif.value;
+
+            // 获取图像本身的物理级绝对宽高
+            const imgW = loadedImageObject.width;
+            const imgH = loadedImageObject.height;
+
+            // 依据各个模板配置的特定额外高度比例（为照片底部留白区域算法）
+            const extraBottomRatio = currentTemplate.config.extraSpace;
+            const bottomPaddingSpace = basePadding + (imgW * extraBottomRatio);
+
+            // 极简与徕卡模式的特殊参数校调
+            let canvasW = imgW + (basePadding * 2);
+            let canvasH = imgH + basePadding + bottomPaddingSpace;
+
+            // 设定 Fabric 高清物理画布的尺寸维度
+            fabricCanvas.setWidth(canvasW);
+            fabricCanvas.setHeight(canvasH);
+            fabricCanvas.setBackgroundColor(bgColor, fabricCanvas.renderAll.bind(fabricCanvas));
+
+            // 渲染主摄影画面
+            loadedImageObject.set({
+                left: basePadding,
+                top: basePadding,
+                selectable: false,
+                evented: false
+            });
+            fabricCanvas.add(loadedImageObject);
+
+            // 装饰线条或高级边框样式
+            if (currentTemplate.id === 'vintage-film') {
+                // 绘制内嵌艺术双细线
+                const innerLine = new fabric.Rect({
+                    left: basePadding - 15,
+                    top: basePadding - 15,
+                    width: imgW + 30,
+                    height: imgH + 30,
+                    fill: 'transparent',
+                    stroke: currentTemplate.config.textColor,
+                    strokeWidth: 2,
+                    selectable: false,
+                    evented: false
+                });
+                fabricCanvas.add(innerLine);
+            }
+
+            // 排版渲染文本信息
+            if (exifText) {
+                let textObj;
+                const fontSizeCalculated = imgW * 0.022; // 确保大图小图字体等比例清晰
+                
+                if (currentTemplate.id === 'street-leica') {
+                    // 徕卡经典：居中分割或特定排版，加一条硬朗分割线
+                    const lineY = imgH + basePadding + (imgW * 0.03);
+                    const divider = new fabric.Rect({
+                        left: basePadding,
+                        top: lineY,
+                        width: imgW,
+                        height: Math.max(2, imgW * 0.001),
+                        fill: '#e0e0e0',
+                        selectable: false,
+                        evented: false
+                    });
+                    fabricCanvas.add(divider);
+
+                    textObj = new fabric.Text(exifText.toUpperCase(), {
+                        left: canvasW / 2,
+                        top: lineY + (imgW * 0.04),
+                        fontFamily: 'Space Grotesk',
+                        fontSize: fontSizeCalculated * 0.9,
+                        fill: '#111111',
+                        originX: 'center',
+                        originY: 'center',
+                        fontWeight: '700',
+                        letterSpacing: 2,
+                        selectable: false
+                    });
+                } else if (currentTemplate.id === 'cyber-dark') {
+                    // Nothing 点阵风
+                    textObj = new fabric.Text(`// ${exifText}`, {
+                        left: basePadding,
+                        top: canvasH - (bottomPaddingSpace / 2),
+                        fontFamily: 'Share Tech Mono',
+                        fontSize: fontSizeCalculated * 0.9,
+                        fill: currentTemplate.config.textColor,
+                        originX: 'left',
+                        originY: 'center',
+                        fontWeight: '400',
+                        selectable: false
+                    });
+                } else {
+                    // 默认经典模式
+                    textObj = new fabric.Text(exifText, {
+                        left: canvasW / 2,
+                        top: canvasH - (bottomPaddingSpace / 2),
+                        fontFamily: currentTemplate.config.font,
+                        fontSize: fontSizeCalculated,
+                        fill: currentTemplate.config.textColor,
+                        originX: 'center',
+                        originY: 'center',
+                        fontWeight: '500',
+                        selectable: false
+                    });
+                }
+
+                fabricCanvas.add(textObj);
+            }
+
+            fabricCanvas.renderAll();
+        }
+
+        // --- 高清画质导出打包下载 ---
+        btnDownload.addEventListener('click', function() {
+            if (!loadedImageObject) {
+                alert('请先上传一张极具美感的照片再执行导出。');
+                return;
+            }
+            
+            // 导出最原始的物理分辨率矩阵，确保冲印级画质不丢损
+            const finalDataURL = fabricCanvas.toDataURL({
+                format: 'jpeg',
+                quality: 1.0
+            });
+            
+            const downloader = document.createElement('a');
+            downloader.download = `FrameOS_${Date.now()}.jpg`;
+            downloader.href = finalDataURL;
+            document.body.appendChild(downloader);
+            downloader.click();
+            document.body.removeChild(downloader);
+        });
+
+        // --- 页面初入程序启动 ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initTemplateMarket();
+            initCanvasEngine();
+        });
+    </script>
+</body>
+</html>

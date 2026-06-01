@@ -1,0 +1,70 @@
+.panel {
+  background: var(--surface);
+  border: var(--border-thick) solid var(--text-dark);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-hard);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 30px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px dashed #e0e0e0;
+  padding-bottom: 15px;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #f0f0f0;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.resetBtn {
+  background: none;
+  border: 2px solid var(--nothing-red);
+  color: var(--nothing-red);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition-snap);
+  width: 100%;
+}
+
+.resetBtn:hover {
+  background: var(--nothing-red);
+  color: white;
+}
+
+.fontSizeRow {
+  display: flex;
+  gap: 8px;
+}
+
+.sizeBtn {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+@media (max-width: 767px) {
+  .panel {
+    position: static;
+    max-height: none;
+    border-radius: var(--radius-md);
+    padding: 20px;
+    gap: 16px;
+  }
+}

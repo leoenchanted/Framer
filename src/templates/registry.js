@@ -1,0 +1,35 @@
+import { lazy } from 'react';
+
+// Eagerly load all config files to get metadata
+const configModules = import.meta.glob('./**/config.js', { eager: true });
+
+// Lazy-load all template components
+const templateComponents = import.meta.glob('./**/*.jsx');
+
+const registry = [];
+
+Object.entries(configModules).forEach(([configPath, mod]) => {
+  const config = mod.default;
+  const dir = configPath.replace('/config.js', '');
+  const name = dir.split('/').pop();
+
+  // Find matching component paths from the glob results
+  const componentKey = `${dir}/${name}.jsx`;
+  const controlsKey = `${dir}/${name}Controls.jsx`;
+
+  registry.push({
+    id: config.id,
+    name: config.name,
+    tag: config.tag,
+    thumbnailStyle: config.thumbnailStyle,
+    defaultSettings: config.defaultSettings,
+    Component: lazy(templateComponents[componentKey]),
+    Controls: lazy(templateComponents[controlsKey] || (() => Promise.resolve({ default: () => null }))),
+  });
+});
+
+export default registry;
+
+export function getTemplateById(id) {
+  return registry.find((t) => t.id === id);
+}

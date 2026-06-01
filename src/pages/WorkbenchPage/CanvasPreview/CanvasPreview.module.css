@@ -1,0 +1,51 @@
+.container {
+  background: var(--surface);
+  border: var(--border-thick) solid var(--text-dark);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-hard);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 600px;
+  position: relative;
+}
+
+.canvasHolder {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: auto;
+  max-height: 70vh;
+}
+
+.scaledWrapper {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.scaledWrapper img {
+  max-width: 100%;
+  height: auto !important;
+}
+
+.loading {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 767px) {
+  .container {
+    min-height: 400px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .canvasHolder {
+    max-height: 55vh;
+  }
+}

@@ -1,0 +1,62 @@
+.btn {
+  padding: 12px 20px;
+  border: 3px solid var(--text-dark);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition-snap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--text-dark);
+}
+
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #000000;
+}
+
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px #000;
+}
+
+.dark {
+  background: var(--text-dark);
+  color: var(--surface);
+}
+
+.dark:hover {
+  background: #222222;
+}
+
+.upload {
+  background: #ffffff;
+  color: var(--text-dark);
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+}
+
+.back {
+  background: none;
+  border: 2px solid var(--text-dark);
+  padding: 6px 12px;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.back:hover {
+  background: var(--text-dark);
+  color: var(--surface);
+}
+
+.small {
+  padding: 8px 14px;
+  font-size: 13px;
+}

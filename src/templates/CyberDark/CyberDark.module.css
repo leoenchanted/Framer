@@ -1,0 +1,25 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  position: relative;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.text {
+  margin-top: 20px;
+  text-align: left;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 0.85;
+  word-break: break-word;
+  padding: 0 4px;
+}

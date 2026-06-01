@@ -1,0 +1,30 @@
+.layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 40px;
+  width: 100%;
+  align-items: start;
+}
+
+.notFound {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  padding: 100px 0;
+  color: var(--nothing-red);
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

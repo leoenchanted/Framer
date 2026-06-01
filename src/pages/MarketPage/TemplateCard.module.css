@@ -1,0 +1,93 @@
+.card {
+  background: var(--surface);
+  border: var(--border-thick) solid var(--text-dark);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-hard);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-snap);
+  position: relative;
+}
+
+.card:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 12px 12px 0px #000000;
+}
+
+.card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.preview {
+  height: 240px;
+  background-color: #e0e0e0;
+  background-image: repeating-linear-gradient(
+    45deg,
+    #e5e5e5,
+    #e5e5e5 10px,
+    #eeeeee 10px,
+    #eeeeee 20px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-bottom: var(--border-thick) solid var(--text-dark);
+}
+
+.mock {
+  width: 80%;
+  height: 80%;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  border-radius: 4px;
+}
+
+.mockImg {
+  width: 100%;
+  flex: 1;
+  background: #ccc;
+  border-radius: 4px;
+}
+
+.mockMeta {
+  height: 20px;
+  border-top: 1px dashed #999;
+  display: flex;
+  align-items: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  color: #333;
+  overflow: hidden;
+  margin-top: 8px;
+  padding-top: 6px;
+}
+
+.info {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  background: var(--text-dark);
+  color: var(--surface);
+  padding: 4px 8px;
+  border-radius: 6px;
+}

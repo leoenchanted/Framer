@@ -1,0 +1,90 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: -12px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 3px solid #e0e0e0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition-snap);
+}
+
+.option:hover {
+  border-color: var(--text-dark);
+}
+
+.selected {
+  border-color: var(--text-dark);
+  background: #fafafa;
+  box-shadow: var(--shadow-soft);
+}
+
+.radio {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--text-dark);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.radioDot {
+  width: 10px;
+  height: 10px;
+  background: var(--text-dark);
+  border-radius: 50%;
+}
+
+.optionLabel {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.format {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.optionDesc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.actions button {
+  min-width: 100px;
+}

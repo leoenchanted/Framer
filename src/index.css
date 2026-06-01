@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg-main: #f4f4f4;
+  --surface: #ffffff;
+  --text-dark: #000000;
+  --text-muted: #666666;
+  --nothing-red: #ff2a2a;
+  --border-thick: 4px;
+  --radius-large: 24px;
+  --radius-md: 14px;
+  --shadow-hard: 8px 8px 0px #000000;
+  --shadow-soft: 4px 4px 0px #000000;
+  --transition-snap: all 0.15s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  background-color: var(--bg-main);
+  background-image: radial-gradient(#d0d0d0 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  padding: 30px;
+}
+
+@media (max-width: 767px) {
+  body {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 12px;
+  }
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}

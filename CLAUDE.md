@@ -1,0 +1,193 @@
+# FRAME.OS — 水印边框模板网站
+
+## 项目概述
+
+Neo-Brutalism 风格的摄影边框/水印模板编辑器。用户上传照片后选择模板进行边框编辑，支持色彩提取、自定义文字、机型外壳等，最终以可选画质导出。
+
+- **技术栈**: React 19 + Vite 6 + React Router 7 + html2canvas + PWA
+- **样式方案**: CSS Modules + CSS 自定义属性（无 Tailwind）
+- **设计风格**: Neo-Brutalism — 4px 黑边框、硬阴影 `8px 8px 0px #000`、点阵背景、Space Grotesk 字体、红色强调 `#ff2a2a`
+- **开发端口**: `npm run dev` → http://localhost:5173
+- **构建**: `npm run build` → `dist/`
+
+## 项目结构
+
+```
+src/
+├── main.jsx                        # 入口: BrowserRouter + EditorProvider
+├── App.jsx                         # Header + <Routes>
+├── index.css                       # CSS 变量 (:root) + 全局样式 + 字体导入
+│
+├── context/EditorContext.jsx        # 全局状态 (useReducer)
+├── hooks/useExport.js              # html2canvas 导出逻辑
+├── utils/
+│   ├── exifReader.js               # EXIF 解析 (exif-js Promise 封装)
+│   ├── colorExtractor.js           # K-means 色彩提取 (Canvas 2D)
+│   └── imageUtils.js               # 图片尺寸/blob URL 工具
+│
+├── components/ui/                  # 通用 UI 组件库
+│   ├── Button.jsx + .module.css
+│   ├── Input.jsx + .module.css
+│   ├── ColorPicker.jsx + .module.css
+│   ├── Dialog.jsx + .module.css     # 使用 createPortal 挂到 body
+│   └── RangeSlider.jsx + .module.css
+│
+├── pages/
+│   ├── MarketPage/                 # 首页 — 模板市场卡片网格
+│   │   ├── MarketPage.jsx
+│   │   ├── MarketTitle.jsx
+│   │   ├── TemplateGrid.jsx
+│   │   └── TemplateCard.jsx        # 点击 → navigate(/edit/:id)
+│   │
+│   └── WorkbenchPage/              # 编辑页 — 控制面板 + 实时预览
+│       ├── WorkbenchPage.jsx
+│       ├── ControlPanel/
+│       │   ├── ControlPanel.jsx     # 主控制面板 (sticky 侧边栏)
+│       │   ├── UploadButton.jsx     # 图片上传 + EXIF + 色彩提取
+│       │   ├── SettingsGroup.jsx    # 可复用设置组 (label + 控件)
+│       │   ├── ColorPalette.jsx     # 提取色板 → 点击切换边框色
+│       │   ├── ExportButton.jsx
+│       │   └── ExportDialog.jsx     # 画质选择 (原始/高清/标准)
+│       └── CanvasPreview/
+│           ├── CanvasPreview.jsx    # 右侧预览区
+│           └── EmptyState.jsx       # 无图片时的占位提示
+│
+└── templates/                      # ⭐ 模板系统 — 加模板只需加一个文件夹
+    ├── registry.js                 # 自动发现所有 config.js 并注册
+    ├── ClassicWhite/               # 经典纯白画廊
+    ├── CyberDark/                  # 工业极客暗黑
+    ├── VintageFilm/                # 复古暖调胶片 (双线内边框)
+    ├── StreetLeica/                # 德味硬核参数 (红点+分割线)
+    ├── SplitColor/                 # 色彩分离 (上色块+下图片)
+    └── DeviceFrame/                # 机型外壳 (手机/笔记本)
+```
+
+## 路由
+
+| 路径 | 页面 | 说明 |
+|------|------|------|
+| `/` | MarketPage | 模板市场首页 |
+| `/edit/:templateId` | WorkbenchPage | 模板编辑器 |
+
+EditorProvider 包裹在 Router 外层，跨路由保留状态（切换模板时图片不丢失）。
+
+## 模板系统
+
+### 每个模板文件夹包含 4 个文件：
+
+```
+templates/NewTemplate/
+├── config.js              # 元数据和默认设置
+├── NewTemplate.jsx        # React 组件 (forwardRef, data-template-root)
+├── NewTemplate.module.css # 样式
+└── NewTemplateControls.jsx # 特有控制面板 (可选, 无特有设置时返回 null)
+```
+
+### config.js 格式：
+
+```js
+export default {
+  id: 'kebab-case-id',       // 唯一 ID，对应路由 /edit/:id
+  name: '显示名称',
+  tag: '标签',
+  thumbnailStyle: {           // 卡片缩略图的 CSS
+    bgColor: '#ffffff',
+    textColor: '#000000',
+    borderStyle: 'solid',
+  },
+  defaultSettings: {          // 选中模板时的初始设置
+    padding: 120,
+    bgColor: '#ffffff',
+    textColor: '#000000',
+    textContent: '',
+    fontSize: 'medium',
+    fontFamily: 'Space Grotesk',
+  },
+};
+```
+
+### 模板组件规范 (NewTemplate.jsx)：
+
+```jsx
+import { forwardRef } from 'react';
+const MyTemplate = forwardRef(function MyTemplate({ imageSrc, settings }, ref) {
+  return (
+    <div ref={ref} data-template-root style={{ backgroundColor: settings.bgColor }}>
+      <img src={imageSrc} alt="" />
+      {settings.textContent && <p>{settings.textContent}</p>}
+    </div>
+  );
+});
+```
+
+**关键约束**:
+1. 必须 `forwardRef` — ref 传给根 div
+2. 根 div 必须有 `data-template-root` 属性 — 导出时用此定位 DOM
+3. 通过 `settings.xxx` 获取用户调整的参数
+4. 纯 HTML/CSS 渲染，不用 Canvas API — html2canvas 通过捕获 DOM 导出图片
+5. 组件会被渲染两次：预览区 (CSS 缩放) + 导出时离屏克隆 (原生分辨率)
+
+### 添加新模板步骤：
+
+1. 创建 `src/templates/NewName/` 文件夹
+2. 写 4 个文件 (config.js + 组件 + CSS + Controls)
+3. `registry.js` 自动发现，无需手动注册
+
+## 状态管理 (EditorContext)
+
+```js
+{
+  currentTemplateId: 'classic-white',  // 当前选中模板
+  imageBlob: File,                     // 原始文件对象
+  imageBlobUrl: 'blob:...',           // 用于 <img src>
+  imageDimensions: { width, height },
+  settings: {                          // 合并 template.defaultSettings + 用户修改
+    padding, bgColor, textColor, textContent, fontSize, fontFamily,
+    // + 各模板特有设置 (splitColor, deviceType 等)
+  },
+  extractedColors: ['#AABBCC', ...],   // 从图片提取的 5 个主色调
+  exportQuality: 1.0,                  // 0.75 | 0.90 | 1.0
+}
+```
+
+Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `UPDATE_SETTING`, `SET_EXTRACTED_COLORS`, `SET_EXPORT_QUALITY`, `RESET_IMAGE`
+
+## 导出流程 (useExport.js)
+
+1. 用户点"导出" → ExportDialog 弹窗（Portal 到 body，z-index: 10000）
+2. 选择画质：原始(1.0 PNG) / 高清(0.9 JPEG) / 标准(0.75 JPEG)
+3. 查找 `[data-template-root]` DOM 元素 → cloneNode 到离屏位置
+4. 重置图片 max-width/max-height 让图片恢复到原生尺寸
+5. html2canvas 捕获 clone → canvas.toBlob → 触发下载
+
+## 响应式断点
+
+- **Desktop** ≥1024px: 两栏 `380px + 1fr`，控制面板 sticky
+- **Tablet** 768-1023px: 两栏 `300px + 1fr`
+- **Mobile** <768px: 单栏堆叠，控制面板移到预览下方
+
+## PWA
+
+- `vite-plugin-pwa` 自动生成 Service Worker
+- `public/manifest.json` — standalone 模式，黑色主题
+- 离线缓存 JS/CSS/HTML + Google Fonts
+
+## 关键依赖
+
+```
+react / react-dom         ^19
+react-router-dom          ^7
+html2canvas               ^1.4
+exif-js                   ^2.3
+@vitejs/plugin-react      ^4
+vite                      ^6
+vite-plugin-pwa           ^0.21
+```
+
+## 注意事项
+
+- **Dialog 必须用 Portal**: 控制面板有 `position: sticky` + `overflow: auto`，会截断普通 DOM 流中的弹窗
+- **模板根元素必须有 `data-template-root`**: 导出依赖此属性定位
+- **html2canvas 限制**: 不支持 `backdrop-filter`、`mix-blend-mode` 等高级 CSS，模板样式需保持简单
+- **registry.js 使用 `import.meta.glob`**: Vite 静态分析，动态模板字符串 import 不生效
+- **色彩提取为纯 JS 实现**: 未使用 color-thief 包，避免 Node Canvas 依赖问题

@@ -1,0 +1,31 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+}
+
+.frame {
+  border: 2px solid;
+  padding: 15px;
+  display: flex;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.text {
+  margin-top: 22px;
+  text-align: center;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.8px;
+  line-height: 1.5;
+  max-width: 90%;
+  word-break: break-word;
+}

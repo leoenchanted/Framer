@@ -1,0 +1,39 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.slider {
+  -webkit-appearance: none;
+  flex: 1;
+  height: 8px;
+  background: #e0e0e0;
+  border: 2px solid var(--text-dark);
+  border-radius: 4px;
+  outline: none;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  background: var(--surface);
+  border: 3px solid var(--text-dark);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: var(--transition-snap);
+}
+
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 40px;
+  text-align: right;
+}
