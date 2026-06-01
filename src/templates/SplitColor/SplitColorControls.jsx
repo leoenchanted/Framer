@@ -11,7 +11,7 @@ export default function SplitColorControls({ settings, onSettingChange }) {
           onChange={(v) => onSettingChange('splitColor', v)}
         />
       </SettingsGroup>
-      <SettingsGroup label="色块比例 (Split Ratio %))">
+      <SettingsGroup label="色块比例 (Split Ratio %)">
         <RangeSlider
           value={settings.splitRatio || 40}
           min={15}

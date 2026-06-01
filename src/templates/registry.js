@@ -23,6 +23,8 @@ Object.entries(configModules).forEach(([configPath, mod]) => {
     tag: config.tag,
     thumbnailStyle: config.thumbnailStyle,
     defaultSettings: config.defaultSettings,
+    hiddenBaseControls: config.hiddenBaseControls || [],
+    colorPaletteSetting: config.colorPaletteSetting,
     Component: lazy(templateComponents[componentKey]),
     Controls: lazy(templateComponents[controlsKey] || (() => Promise.resolve({ default: () => null }))),
   });

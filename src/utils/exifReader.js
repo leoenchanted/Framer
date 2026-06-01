@@ -1,26 +1,28 @@
+import EXIF from 'exif-js';
+
 export function readExif(file) {
   return new Promise((resolve) => {
-    if (!window.EXIF) {
+    if (!EXIF) {
       resolve('');
       return;
     }
-    window.EXIF.getData(file, function () {
-      const make = window.EXIF.getTag(this, 'Make') || '';
-      const model = window.EXIF.getTag(this, 'Model') || '';
-      const fstop = window.EXIF.getTag(this, 'FNumber')
-        ? `f/${window.EXIF.getTag(this, 'FNumber')}`
+    EXIF.getData(file, function () {
+      const make = EXIF.getTag(this, 'Make') || '';
+      const model = EXIF.getTag(this, 'Model') || '';
+      const fstop = EXIF.getTag(this, 'FNumber')
+        ? `f/${EXIF.getTag(this, 'FNumber')}`
         : '';
-      let exposure = window.EXIF.getTag(this, 'ExposureTime') || '';
+      let exposure = EXIF.getTag(this, 'ExposureTime') || '';
       if (exposure && exposure < 1) {
         exposure = `1/${Math.round(1 / exposure)}s`;
       } else if (exposure) {
         exposure = `${exposure}s`;
       }
-      const iso = window.EXIF.getTag(this, 'ISOSpeedRatings')
-        ? `ISO ${window.EXIF.getTag(this, 'ISOSpeedRatings')}`
+      const iso = EXIF.getTag(this, 'ISOSpeedRatings')
+        ? `ISO ${EXIF.getTag(this, 'ISOSpeedRatings')}`
         : '';
-      const focal = window.EXIF.getTag(this, 'FocalLength')
-        ? `${parseInt(window.EXIF.getTag(this, 'FocalLength'))}mm`
+      const focal = EXIF.getTag(this, 'FocalLength')
+        ? `${parseInt(EXIF.getTag(this, 'FocalLength'))}mm`
         : '';
 
       const parts = [make, model, focal, fstop, exposure, iso].filter(

@@ -59,6 +59,7 @@ src/
     ├── VintageFilm/                # 复古暖调胶片 (双线内边框)
     ├── StreetLeica/                # 德味硬核参数 (红点+分割线)
     ├── SplitColor/                 # 色彩分离 (上色块+下图片)
+    ├── PaletteCard/                # 主色吸取卡片 (自动 4:3 / 3:4)
     └── DeviceFrame/                # 机型外壳 (手机/笔记本)
 ```
 
@@ -102,7 +103,12 @@ export default {
     textContent: '',
     fontSize: 'medium',
     fontFamily: 'Space Grotesk',
+    // PaletteCard 专属: cardTitle, cardSubtitle, cardMeta,
+    // paletteColor, paletteColorMode, cardTextColor, cardTextColorMode,
+    // photoPosition, fontPreset
   },
+  hiddenBaseControls: ['padding'], // 可选: 隐藏无意义通用控件
+  colorPaletteSetting: 'bgColor',  // 可选: 智能色板点击写入的 setting key
 };
 ```
 
@@ -169,8 +175,15 @@ Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `UPDATE_SETTING`, `SET_EXTR
 ## PWA
 
 - `vite-plugin-pwa` 自动生成 Service Worker
-- `public/manifest.json` — standalone 模式，黑色主题
+- `public/manifest.json` — standalone 模式，黑色主题，图标引用 `public/favicon.svg`
 - 离线缓存 JS/CSS/HTML + Google Fonts
+
+## 字体
+
+- `src/index.css` 通过 Google Fonts CDN 引入项目字体
+- 基础字体: Space Grotesk / Noto Sans SC / Share Tech Mono
+- PaletteCard 艺术字预设: Bebas Neue / Playfair Display / Anton / DM Serif Display / Noto Serif SC
+- 后续如需本地字体，优先放入 `public/fonts/` 并用 `@font-face` 替换 CDN，保持模板里的 `fontPreset` 语义不变
 
 ## 关键依赖
 
@@ -191,3 +204,10 @@ vite-plugin-pwa           ^0.21
 - **html2canvas 限制**: 不支持 `backdrop-filter`、`mix-blend-mode` 等高级 CSS，模板样式需保持简单
 - **registry.js 使用 `import.meta.glob`**: Vite 静态分析，动态模板字符串 import 不生效
 - **色彩提取为纯 JS 实现**: 未使用 color-thief 包，避免 Node Canvas 依赖问题
+- **Blob URL 生命周期**: 图片上传生成的 `imageBlobUrl` 由 `EditorProvider` 在 URL 变更或卸载时统一 revoke
+- **EXIF 解析**: `src/utils/exifReader.js` 直接 import `exif-js`，不要依赖全局 CDN 注入
+- **模板可接收图片上下文**: `CanvasPreview` 会向模板传入 `imageDimensions` 和 `extractedColors`，用于自动横竖屏和主色渲染；旧模板可忽略这些 prop
+- **模板可隐藏通用控件**: `config.hiddenBaseControls` 支持隐藏 `padding` / `bgColor` / `textColor` / `textContent` / `fontSize`，用于保持模板独立控制面板
+- **智能色板目标字段**: `config.colorPaletteSetting` 指定提取色板点击后写入的 setting key；PaletteCard 使用 `paletteColor`
+- **固定画幅导出**: 固定尺寸模板在根节点加 `data-fixed-export-frame`、`data-export-width`、`data-export-height`，`useExport` 会跳过原图自然尺寸重置，避免导出巨型图片
+- **自动对比文字**: `src/utils/colorContrast.js` 提供 `getReadableTextColor(hex)`；PaletteCard 默认 `cardTextColorMode: 'auto'`，手动选色后切到 `custom`

@@ -1,4 +1,6 @@
-import { createContext, useContext, useReducer } from 'react';
+import { createContext, useContext, useEffect, useReducer } from 'react';
+import { revokeBlobUrl } from '../utils/imageUtils.js';
+import { getReadableTextColor } from '../utils/colorContrast.js';
 
 const EditorContext = createContext(null);
 
@@ -43,7 +45,30 @@ function reducer(state, action) {
       };
     }
     case 'SET_EXTRACTED_COLORS': {
-      return { ...state, extractedColors: action.payload };
+      const colors = action.payload;
+      const primaryColor = colors?.[0];
+      const shouldAutoApplyPalette =
+        state.currentTemplateId === 'palette-card' &&
+        primaryColor &&
+        state.settings.paletteColorMode !== 'custom';
+
+      if (!shouldAutoApplyPalette) {
+        return { ...state, extractedColors: colors };
+      }
+
+      return {
+        ...state,
+        extractedColors: colors,
+        settings: {
+          ...state.settings,
+          paletteColor: primaryColor,
+          paletteColorMode: 'auto',
+          cardTextColor:
+            state.settings.cardTextColorMode === 'custom'
+              ? state.settings.cardTextColor
+              : getReadableTextColor(primaryColor),
+        },
+      };
     }
     case 'SET_EXPORT_QUALITY': {
       return { ...state, exportQuality: action.payload };
@@ -65,6 +90,13 @@ function reducer(state, action) {
 
 export function EditorProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+
+  useEffect(() => {
+    return () => {
+      revokeBlobUrl(state.imageBlobUrl);
+    };
+  }, [state.imageBlobUrl]);
+
   return (
     <EditorContext.Provider value={{ state, dispatch }}>
       {children}

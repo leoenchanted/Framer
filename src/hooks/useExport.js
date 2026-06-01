@@ -18,22 +18,33 @@ export function useExport() {
 
       // Clone the preview for off-screen rendering at full resolution
       const clone = previewEl.cloneNode(true);
+      const isFixedExportFrame = clone.hasAttribute('data-fixed-export-frame');
+      const exportWidth = Number(clone.dataset.exportWidth) || clone.offsetWidth;
+      const exportHeight = Number(clone.dataset.exportHeight) || clone.offsetHeight;
+
       clone.style.position = 'absolute';
       clone.style.left = '-9999px';
       clone.style.top = '0';
-      clone.style.width = 'auto';
-      clone.style.height = 'auto';
+      clone.style.width = isFixedExportFrame ? `${exportWidth}px` : 'auto';
+      clone.style.height = isFixedExportFrame ? `${exportHeight}px` : 'auto';
       clone.style.maxWidth = 'none';
       clone.style.maxHeight = 'none';
       clone.style.transform = 'none';
-      clone.style.overflow = 'visible';
+      clone.style.overflow = isFixedExportFrame ? 'hidden' : 'visible';
 
       // Remove any CSS-imposed size limits on the image
       const imgs = clone.querySelectorAll('img');
       imgs.forEach((img) => {
         img.style.maxWidth = 'none';
-        img.style.width = 'auto';
-        img.style.height = 'auto';
+        img.style.maxHeight = 'none';
+        if (isFixedExportFrame) {
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = 'cover';
+        } else {
+          img.style.width = 'auto';
+          img.style.height = 'auto';
+        }
       });
 
       document.body.appendChild(clone);

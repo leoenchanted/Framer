@@ -5,7 +5,7 @@ import styles from './CanvasPreview.module.css';
 
 export default function CanvasPreview({ template }) {
   const { state } = useEditor();
-  const { imageBlobUrl, settings } = state;
+  const { imageBlobUrl, settings, imageDimensions, extractedColors } = state;
   const previewRef = useRef(null);
   const { Component: TemplateComponent } = template;
 
@@ -20,6 +20,8 @@ export default function CanvasPreview({ template }) {
               <TemplateComponent
                 imageSrc={imageBlobUrl}
                 settings={settings}
+                imageDimensions={imageDimensions}
+                extractedColors={extractedColors}
                 ref={previewRef}
               />
             </Suspense>
