@@ -2,6 +2,15 @@ const config = {
   id: 'palette-card',
   name: '主色吸取卡片',
   tag: 'PALETTE CARD',
+  visibility: 'public',
+  description: '自动提取照片主色，生成一半照片、一半色卡的视觉研究卡片。适合做摄影配色归档、社媒封面、作品集色彩页。',
+  capabilities: [
+    '上传照片后自动提取画面主色并同步到色卡',
+    '支持 4:3 / 16:9 / 20:9 / 5:4，竖图自动转置',
+    '可自定义标题、副标题、备注、艺术字体和 px 字号',
+    '文字颜色支持自动对比，避免深浅背景下不可读',
+    '可控制外框、分割线、照片位置和导出质量',
+  ],
   thumbnailStyle: {
     bgColor: '#e3d74f',
     textColor: '#000000',
@@ -13,6 +22,8 @@ const config = {
     textColor: '#000000',
     textContent: '',
     fontSize: 'medium',
+    titleFontSizePx: 116,
+    autoFitText: true,
     fontFamily: 'Bebas Neue',
     cardTitle: 'COLOR FIELD',
     cardSubtitle: 'FRAME.OS PALETTE STUDY',
@@ -22,10 +33,16 @@ const config = {
     cardTextColor: '#000000',
     cardTextColorMode: 'auto',
     photoPosition: 'auto',
+    aspectPreset: 'auto',
     fontPreset: 'poster',
+    showFrameBorder: true,
+    frameBorderWidth: 4,
+    frameBorderColor: '#000000',
+    showDivider: true,
   },
   hiddenBaseControls: ['padding', 'bgColor', 'textColor', 'textContent', 'fontSize'],
   colorPaletteSetting: 'paletteColor',
+  fitPreview: true,
 };
 
 export default config;

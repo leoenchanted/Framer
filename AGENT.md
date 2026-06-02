@@ -67,10 +67,11 @@ src/
 
 | 路径 | 页面 | 说明 |
 |------|------|------|
-| `/` | MarketPage | 模板市场首页 |
+| `/` | MarketPage | 正式模板市场，只展示 `visibility: 'public'` 的已验收模板 |
+| `/hide` | MarketPage | 隐藏模板测试区，展示 `visibility: 'hidden'` 的未发布模板 |
 | `/edit/:templateId` | WorkbenchPage | 模板编辑器 |
 
-EditorProvider 包裹在 Router 外层，跨路由保留状态（切换模板时图片不丢失）。
+EditorProvider 包裹在 Router 外层，但模板之间是独立工作流；进入不同模板会重新应用默认设置并清空照片、尺寸和提取色。
 
 ## 模板系统
 
@@ -91,6 +92,9 @@ export default {
   id: 'kebab-case-id',       // 唯一 ID，对应路由 /edit/:id
   name: '显示名称',
   tag: '标签',
+  visibility: 'public',       // 'public' 出现在 /；'hidden' 出现在 /hide
+  description: '模板效果说明', // 市场卡片感叹号弹窗展示
+  capabilities: ['能力 1'],    // 市场卡片感叹号弹窗展示
   thumbnailStyle: {           // 卡片缩略图的 CSS
     bgColor: '#ffffff',
     textColor: '#000000',
@@ -105,10 +109,13 @@ export default {
     fontFamily: 'Space Grotesk',
     // PaletteCard 专属: cardTitle, cardSubtitle, cardMeta,
     // paletteColor, paletteColorMode, cardTextColor, cardTextColorMode,
-    // photoPosition, fontPreset
+    // aspectPreset, photoPosition, fontPreset, titleFontSizePx,
+    // autoFitText, showFrameBorder, frameBorderWidth,
+    // frameBorderColor, showDivider
   },
   hiddenBaseControls: ['padding'], // 可选: 隐藏无意义通用控件
   colorPaletteSetting: 'bgColor',  // 可选: 智能色板点击写入的 setting key
+  fitPreview: true,                // 可选: 预览区完整显示模板，不出现滚动条
 };
 ```
 
@@ -157,6 +164,8 @@ const MyTemplate = forwardRef(function MyTemplate({ imageSrc, settings }, ref) {
 ```
 
 Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `UPDATE_SETTING`, `SET_EXTRACTED_COLORS`, `SET_EXPORT_QUALITY`, `RESET_IMAGE`
+
+`SELECT_TEMPLATE` 会重置 `imageBlob` / `imageBlobUrl` / `imageDimensions` / `extractedColors` / `exportQuality`，保证每个模板都需要重新上传照片，避免跨模板串图和串主色。
 
 ## 导出流程 (useExport.js)
 
@@ -208,6 +217,16 @@ vite-plugin-pwa           ^0.21
 - **EXIF 解析**: `src/utils/exifReader.js` 直接 import `exif-js`，不要依赖全局 CDN 注入
 - **模板可接收图片上下文**: `CanvasPreview` 会向模板传入 `imageDimensions` 和 `extractedColors`，用于自动横竖屏和主色渲染；旧模板可忽略这些 prop
 - **模板可隐藏通用控件**: `config.hiddenBaseControls` 支持隐藏 `padding` / `bgColor` / `textColor` / `textContent` / `fontSize`，用于保持模板独立控制面板
+- **模板市场发布状态**: `config.visibility` 控制市场展示位置，`public` 只显示在 `/`，`hidden` 只显示在 `/hide`；当前正式市场只保留 PaletteCard
+- **模板说明弹窗**: `config.description` 和 `config.capabilities` 会显示在模板卡片右上角感叹号弹窗中；点击感叹号不能触发模板跳转
+- **隐藏市场返回路径**: 从 `/hide` 进入模板编辑器会把返回路径写入 route state，控制面板返回按钮应回到 `/hide`
 - **智能色板目标字段**: `config.colorPaletteSetting` 指定提取色板点击后写入的 setting key；PaletteCard 使用 `paletteColor`
-- **固定画幅导出**: 固定尺寸模板在根节点加 `data-fixed-export-frame`、`data-export-width`、`data-export-height`，`useExport` 会跳过原图自然尺寸重置，避免导出巨型图片
+- **PaletteCard 比例系统**: `aspectPreset` 支持 `auto` / `4:3` / `16:9` / `20:9` / `5:4`；竖图自动转置为 `3:4` / `9:16` / `9:20` / `4:5`
+- **PaletteCard 布局计算**: `src/templates/PaletteCard/paletteCardLayout.js` 负责横竖判断、比例解析、默认照片位置、原始导出尺寸和质量档位等比例缩放
+- **预览等比导出**: PaletteCard 根节点使用 `data-export-mode="scale-preview"`、`data-export-base-width`、`data-export-base-height`；`useExport` 保持预览 DOM 尺寸，只用 html2canvas `scale` 等比例放大，避免导出重排
+- **导出质量缩放**: PaletteCard 原始画质按原图可用像素推导最大成片尺寸，高清为原始尺寸 `0.8x`，标准为原始尺寸 `0.5x`，长宽必须同时按同一系数缩放
 - **自动对比文字**: `src/utils/colorContrast.js` 提供 `getReadableTextColor(hex)`；PaletteCard 默认 `cardTextColorMode: 'auto'`，手动选色后切到 `custom`
+- **PaletteCard 完整预览**: `config.fitPreview` 会让 `CanvasPreview` 隐藏滚动条；PaletteCard 根据 viewport 高度和画幅比例计算预览最大宽度，保证整张成片可见
+- **PaletteCard 文字保护**: `titleFontSizePx` 是用户选择的目标 px 字号；`autoFitText` 开启时会根据画幅比例、字体预设、标题长度和预览尺寸缩放，防止文字溢出；色卡区域使用三段 grid，顶部色值、标题、底部文案都必须保留可见区域
+- **PaletteCard 边框**: `showFrameBorder`、`frameBorderWidth`、`frameBorderColor` 控制外框；`showDivider` 控制照片和色卡之间的分割线，默认沿用外框颜色和粗细
+- **PaletteCard 图片比例**: 照片必须通过 `.imageFrame` 的 `background-image` + `background-size: cover` 填充裁切，不允许拉伸变形；可见图像不要用 `<img object-fit>` 承载，因为 html2canvas 可能在导出时拉伸它；隐藏 `<img>` 仅用于预加载

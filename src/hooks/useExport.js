@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import html2canvas from 'html2canvas';
 import { useEditor } from '../context/EditorContext.jsx';
+import { getQualitySizeScale } from '../templates/PaletteCard/paletteCardLayout.js';
 
 export function useExport() {
   const { state } = useEditor();
@@ -18,25 +19,47 @@ export function useExport() {
 
       // Clone the preview for off-screen rendering at full resolution
       const clone = previewEl.cloneNode(true);
+      const exportMode = clone.dataset.exportMode || '';
+      const isScalePreviewExport = exportMode === 'scale-preview';
       const isFixedExportFrame = clone.hasAttribute('data-fixed-export-frame');
-      const exportWidth = Number(clone.dataset.exportWidth) || clone.offsetWidth;
-      const exportHeight = Number(clone.dataset.exportHeight) || clone.offsetHeight;
+      const previewRect = previewEl.getBoundingClientRect();
+      const previewWidth = Math.round(previewRect.width);
+      const previewHeight = Math.round(previewRect.height);
+      const baseExportWidth = Number(clone.dataset.exportBaseWidth) || Number(clone.dataset.exportWidth);
+      const baseExportHeight = Number(clone.dataset.exportBaseHeight) || Number(clone.dataset.exportHeight);
+      const sizeScale = getQualitySizeScale(quality);
+      const targetExportWidth = baseExportWidth ? Math.round(baseExportWidth * sizeScale) : previewWidth;
+      const targetExportHeight = baseExportHeight ? Math.round(baseExportHeight * sizeScale) : previewHeight;
+      const renderScale = isScalePreviewExport
+        ? Math.max(targetExportWidth / previewWidth, targetExportHeight / previewHeight)
+        : 1;
 
       clone.style.position = 'absolute';
       clone.style.left = '-9999px';
       clone.style.top = '0';
-      clone.style.width = isFixedExportFrame ? `${exportWidth}px` : 'auto';
-      clone.style.height = isFixedExportFrame ? `${exportHeight}px` : 'auto';
+      clone.style.width = isScalePreviewExport
+        ? `${previewWidth}px`
+        : isFixedExportFrame
+          ? `${targetExportWidth}px`
+          : 'auto';
+      clone.style.height = isScalePreviewExport
+        ? `${previewHeight}px`
+        : isFixedExportFrame
+          ? `${targetExportHeight}px`
+          : 'auto';
       clone.style.maxWidth = 'none';
       clone.style.maxHeight = 'none';
       clone.style.transform = 'none';
-      clone.style.overflow = isFixedExportFrame ? 'hidden' : 'visible';
+      clone.style.overflow = isFixedExportFrame || isScalePreviewExport ? 'hidden' : 'visible';
 
       // Remove any CSS-imposed size limits on the image
       const imgs = clone.querySelectorAll('img');
       imgs.forEach((img) => {
         img.style.maxWidth = 'none';
         img.style.maxHeight = 'none';
+        if (isScalePreviewExport) {
+          return;
+        }
         if (isFixedExportFrame) {
           img.style.width = '100%';
           img.style.height = '100%';
@@ -64,10 +87,12 @@ export function useExport() {
       await new Promise((r) => setTimeout(r, 50));
 
       const canvas = await html2canvas(clone, {
-        scale: 1,
+        scale: renderScale,
         useCORS: true,
         allowTaint: false,
         backgroundColor: state.settings.bgColor || '#ffffff',
+        width: isScalePreviewExport ? previewWidth : undefined,
+        height: isScalePreviewExport ? previewHeight : undefined,
       });
 
       // Download

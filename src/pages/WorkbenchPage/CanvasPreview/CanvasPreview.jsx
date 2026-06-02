@@ -14,8 +14,11 @@ export default function CanvasPreview({ template }) {
       {!imageBlobUrl ? (
         <EmptyState />
       ) : (
-        <div className={styles.canvasHolder}>
-          <div className={styles.scaledWrapper} ref={previewRef}>
+        <div className={`${styles.canvasHolder} ${template.fitPreview ? styles.fitPreview : ''}`}>
+          <div
+            className={`${styles.scaledWrapper} ${template.fitPreview ? styles.fitPreviewWrapper : ''}`}
+            ref={previewRef}
+          >
             <Suspense fallback={<div className={styles.loading}>LOADING TEMPLATE...</div>}>
               <TemplateComponent
                 imageSrc={imageBlobUrl}

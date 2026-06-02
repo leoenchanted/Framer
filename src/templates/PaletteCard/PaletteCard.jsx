@@ -1,40 +1,83 @@
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { getReadableTextColor } from '../../utils/colorContrast.js';
+import { getPaletteCardLayout } from './paletteCardLayout.js';
 import styles from './PaletteCard.module.css';
 
 const fontPresets = {
   poster: {
     title: '"Bebas Neue", "Noto Sans SC", sans-serif',
     body: '"Space Grotesk", "Noto Sans SC", sans-serif',
+    sizeFactor: 1,
   },
   editorial: {
     title: '"Playfair Display", "Noto Serif SC", serif',
     body: '"DM Serif Display", "Noto Serif SC", serif',
+    sizeFactor: 0.78,
   },
   brutal: {
     title: '"Anton", "Noto Sans SC", sans-serif',
     body: '"Share Tech Mono", monospace',
+    sizeFactor: 0.82,
   },
   serifCn: {
     title: '"Noto Serif SC", serif',
     body: '"Noto Serif SC", serif',
+    sizeFactor: 0.72,
   },
 };
 
-const fontSizeMap = {
-  small: 'clamp(48px, 8vw, 96px)',
-  medium: 'clamp(64px, 10vw, 132px)',
-  large: 'clamp(82px, 13vw, 172px)',
-};
-
-function getOrientation(imageDimensions) {
-  if (!imageDimensions?.width || !imageDimensions?.height) return 'landscape';
-  return imageDimensions.width >= imageDimensions.height ? 'landscape' : 'portrait';
+function getPreviewMaxHeight() {
+  if (typeof window === 'undefined') return 620;
+  const ratio = window.innerWidth < 768 ? 0.55 : 0.7;
+  const chromeOffset = window.innerWidth < 768 ? 32 : 48;
+  return Math.max(260, Math.floor(window.innerHeight * ratio - chromeOffset));
 }
 
-function getLayout(photoPosition, orientation) {
-  if (photoPosition && photoPosition !== 'auto') return photoPosition;
-  return orientation === 'portrait' ? 'top' : 'left';
+function getTextLengthFactor(text) {
+  const length = [...(text || '')].length;
+  if (length > 22) return 0.62;
+  if (length > 16) return 0.72;
+  if (length > 10) return 0.84;
+  return 1;
+}
+
+function getAspectTextFactor(actualRatio) {
+  if (actualRatio > 2.05 || actualRatio < 0.5) return 0.62;
+  if (actualRatio > 1.68 || actualRatio < 0.75) return 0.76;
+  return 1;
+}
+
+function getTypographyVars({
+  titleFontSizePx,
+  autoFitText,
+  fontPreset,
+  actualRatio,
+  title,
+  previewMaxWidth,
+}) {
+  const fontConfig = fontPresets[fontPreset] || fontPresets.poster;
+  const compactScale = Math.min(1, Math.max(0.42, previewMaxWidth / 760));
+  const ratioFactor = autoFitText ? getAspectTextFactor(actualRatio) : 1;
+  const lengthFactor = autoFitText ? getTextLengthFactor(title) : 1;
+  const baseTitleSize = Number(titleFontSizePx) || 116;
+  const titleSize = Math.round(
+    Math.max(28, baseTitleSize * fontConfig.sizeFactor * ratioFactor * lengthFactor * compactScale)
+  );
+  const subtitleSize = Math.round(Math.max(15, titleSize * 0.24));
+  const metaSize = Math.round(Math.max(10, titleSize * 0.105));
+  const kickerSize = Math.round(Math.max(10, titleSize * 0.12));
+  const panelPadding = Math.round(
+    Math.max(18, Math.min(54, 46 * ratioFactor * Math.min(1, compactScale + 0.18)))
+  );
+
+  return {
+    fontConfig,
+    titleSize,
+    subtitleSize,
+    metaSize,
+    kickerSize,
+    panelPadding,
+  };
 }
 
 const PaletteCard = forwardRef(function PaletteCard(
@@ -43,7 +86,8 @@ const PaletteCard = forwardRef(function PaletteCard(
 ) {
   const {
     textContent = '',
-    fontSize = 'medium',
+    titleFontSizePx = 116,
+    autoFitText = true,
     cardTitle = 'COLOR FIELD',
     cardSubtitle = 'FRAME.OS PALETTE STUDY',
     cardMeta = '',
@@ -52,23 +96,61 @@ const PaletteCard = forwardRef(function PaletteCard(
     cardTextColorMode = 'auto',
     fontPreset = 'poster',
     photoPosition = 'auto',
+    aspectPreset = 'auto',
+    showFrameBorder = true,
+    frameBorderWidth = 4,
+    frameBorderColor = '#000000',
+    showDivider = true,
   } = settings;
 
-  const orientation = getOrientation(imageDimensions);
-  const layout = getLayout(photoPosition, orientation);
+  const layoutConfig = getPaletteCardLayout({
+    imageDimensions,
+    aspectPreset,
+    photoPosition,
+  });
+  const { orientation, layout, isVerticalLayout, actualAspect, baseSize } = layoutConfig;
+  const [previewMaxHeight, setPreviewMaxHeight] = useState(getPreviewMaxHeight);
   const color = paletteColor || extractedColors[0] || '#e3d74f';
   const readableTextColor =
     cardTextColorMode === 'custom' ? cardTextColor : getReadableTextColor(color);
   const title = cardTitle || 'COLOR FIELD';
   const meta = cardMeta || textContent || 'SHOT ON FRAME.OS';
-  const fonts = fontPresets[fontPreset] || fontPresets.poster;
-  const isVerticalLayout = layout === 'top' || layout === 'bottom';
-  const exportWidth = orientation === 'portrait' ? 1800 : 2400;
-  const exportHeight = orientation === 'portrait' ? 2400 : 1800;
+  const actualRatio = actualAspect.width / actualAspect.height;
+  const previewMaxWidth = Math.floor(previewMaxHeight * actualRatio);
+  const maxFrameWidth = orientation === 'portrait' ? 760 : 980;
+  const frameWidth = Math.max(220, Math.min(maxFrameWidth, previewMaxWidth));
+  const typography = useMemo(
+    () => getTypographyVars({
+      titleFontSizePx,
+      autoFitText,
+      fontPreset,
+      actualRatio,
+      title,
+      previewMaxWidth: frameWidth,
+    }),
+    [titleFontSizePx, autoFitText, fontPreset, actualRatio, title, frameWidth]
+  );
+  const borderWidth = showFrameBorder ? Math.max(0, Number(frameBorderWidth) || 0) : 0;
+  const dividerWidth = showDivider ? borderWidth : 0;
+  const borderColor = frameBorderColor || '#000000';
+
+  useEffect(() => {
+    function handleResize() {
+      setPreviewMaxHeight(getPreviewMaxHeight());
+    }
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const photoPane = (
     <section className={styles.photoPane}>
-      <img className={styles.image} src={imageSrc} alt="" draggable={false} />
+      <div
+        className={styles.imageFrame}
+        style={{ backgroundImage: `url("${imageSrc}")` }}
+      >
+        <img className={styles.imagePreload} src={imageSrc} alt="" draggable={false} />
+      </div>
     </section>
   );
 
@@ -78,16 +160,22 @@ const PaletteCard = forwardRef(function PaletteCard(
       style={{
         backgroundColor: color,
         color: readableTextColor,
-        '--palette-title-font': fonts.title,
-        '--palette-body-font': fonts.body,
-        '--palette-title-size': fontSizeMap[fontSize] || fontSizeMap.medium,
+        '--palette-title-font': typography.fontConfig.title,
+        '--palette-body-font': typography.fontConfig.body,
+        '--palette-title-size': `${typography.titleSize}px`,
+        '--palette-subtitle-size': `${typography.subtitleSize}px`,
+        '--palette-meta-size': `${typography.metaSize}px`,
+        '--palette-kicker-size': `${typography.kickerSize}px`,
+        '--palette-panel-padding': `${typography.panelPadding}px`,
       }}
     >
       <div className={styles.kicker}>
         <span>PRIMARY CHROMA</span>
         <span>{color.toUpperCase()}</span>
       </div>
-      <h2 className={styles.title}>{title}</h2>
+      <div className={styles.titleWrap}>
+        <h2 className={styles.title}>{title}</h2>
+      </div>
       <div className={styles.bottomBlock}>
         <p className={styles.subtitle}>{cardSubtitle}</p>
         <p className={styles.meta}>{meta}</p>
@@ -100,10 +188,16 @@ const PaletteCard = forwardRef(function PaletteCard(
       ref={ref}
       className={`${styles.root} ${orientation === 'portrait' ? styles.portrait : styles.landscape} ${styles[`layout${layout}`]}`}
       data-template-root
-      data-fixed-export-frame
-      data-export-width={exportWidth}
-      data-export-height={exportHeight}
+      data-export-mode="scale-preview"
+      data-export-base-width={baseSize.width}
+      data-export-base-height={baseSize.height}
       style={{
+        '--palette-aspect-ratio': `${actualAspect.width} / ${actualAspect.height}`,
+        '--palette-frame-border-width': `${borderWidth}px`,
+        '--palette-frame-border-color': borderColor,
+        '--palette-divider-width': `${dividerWidth}px`,
+        '--palette-divider-color': borderColor,
+        width: `min(100%, ${frameWidth}px)`,
         gridTemplateColumns: isVerticalLayout ? '1fr' : '1fr 1fr',
         gridTemplateRows: isVerticalLayout ? '1fr 1fr' : '1fr',
       }}

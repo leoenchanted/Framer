@@ -2,6 +2,21 @@
   margin-bottom: 30px;
 }
 
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  background: var(--text-dark);
+  color: var(--surface);
+  border: 2px solid var(--text-dark);
+  border-radius: 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
 .heading {
   font-size: 36px;
   font-weight: 700;

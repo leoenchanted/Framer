@@ -5,6 +5,17 @@
   width: 100%;
 }
 
+.empty {
+  border: var(--border-thick) dashed var(--text-dark);
+  border-radius: var(--radius-large);
+  padding: 36px;
+  background: var(--surface);
+  box-shadow: var(--shadow-hard);
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: 700;
+  text-align: center;
+}
+
 @media (max-width: 767px) {
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

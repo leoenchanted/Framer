@@ -15,7 +15,7 @@ import styles from './ControlPanel.module.css';
 
 export default function ControlPanel({ template }) {
   const { state, dispatch } = useEditor();
-  const { settings, extractedColors, imageBlobUrl } = state;
+  const { settings, extractedColors, imageBlobUrl, imageDimensions } = state;
   const [showExport, setShowExport] = useState(false);
 
   const { Controls: TemplateControls } = template;
@@ -121,6 +121,7 @@ export default function ControlPanel({ template }) {
         <TemplateControls
           settings={settings}
           extractedColors={extractedColors}
+          imageDimensions={imageDimensions}
           onSettingChange={update}
         />
       </Suspense>

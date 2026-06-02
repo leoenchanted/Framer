@@ -21,6 +21,11 @@ function reducer(state, action) {
       return {
         ...state,
         currentTemplateId: templateId,
+        imageBlob: null,
+        imageBlobUrl: null,
+        imageDimensions: null,
+        extractedColors: [],
+        exportQuality: 1.0,
         settings: { ...defaultSettings },
       };
     }

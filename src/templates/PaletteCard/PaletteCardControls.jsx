@@ -2,7 +2,9 @@ import SettingsGroup from '../../pages/WorkbenchPage/ControlPanel/SettingsGroup.
 import Button from '../../components/ui/Button.jsx';
 import ColorPicker from '../../components/ui/ColorPicker.jsx';
 import Input from '../../components/ui/Input.jsx';
+import RangeSlider from '../../components/ui/RangeSlider.jsx';
 import { getReadableTextColor } from '../../utils/colorContrast.js';
+import { getPaletteCardLayout } from './paletteCardLayout.js';
 
 const fontOptions = [
   { value: 'poster', label: '海报' },
@@ -19,15 +21,24 @@ const positionOptions = [
   { value: 'bottom', label: '图下' },
 ];
 
-const titleSizeOptions = [
-  { value: 'small', label: '小' },
-  { value: 'medium', label: '中' },
-  { value: 'large', label: '大' },
+const titleSizePresets = [
+  { value: 72, label: '小' },
+  { value: 116, label: '中' },
+  { value: 156, label: '大' },
+];
+
+const aspectOptions = [
+  { value: 'auto', label: '自动' },
+  { value: '4:3', label: '4:3' },
+  { value: '16:9', label: '16:9' },
+  { value: '20:9', label: '20:9' },
+  { value: '5:4', label: '5:4' },
 ];
 
 export default function PaletteCardControls({
   settings,
   extractedColors = [],
+  imageDimensions,
   onSettingChange,
 }) {
   const paletteColor = settings.paletteColor || extractedColors[0] || '#e3d74f';
@@ -35,6 +46,16 @@ export default function PaletteCardControls({
     settings.cardTextColorMode === 'custom'
       ? settings.cardTextColor || '#000000'
       : getReadableTextColor(paletteColor);
+  const layout = getPaletteCardLayout({
+    imageDimensions,
+    aspectPreset: settings.aspectPreset || 'auto',
+    photoPosition: settings.photoPosition || 'auto',
+  });
+  const titleFontSizePx = settings.titleFontSizePx ?? 116;
+  const showFrameBorder = settings.showFrameBorder !== false;
+  const frameBorderWidth = settings.frameBorderWidth ?? 4;
+  const frameBorderColor = settings.frameBorderColor || '#000000';
+  const showDivider = settings.showDivider !== false;
 
   function updatePaletteColor(color) {
     onSettingChange('paletteColor', color);
@@ -119,18 +140,100 @@ export default function PaletteCardControls({
         </div>
       </SettingsGroup>
 
-      <SettingsGroup label="标题尺寸 (Title Size)">
+      <SettingsGroup label={`画幅比例 (Aspect ${layout.actualAspectLabel})`}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {titleSizeOptions.map((option) => (
+          {aspectOptions.map((option) => (
             <Button
               key={option.value}
-              variant={(settings.fontSize || 'medium') === option.value ? 'dark' : 'default'}
+              variant={(settings.aspectPreset || 'auto') === option.value ? 'dark' : 'default'}
               className="small"
-              onClick={() => onSettingChange('fontSize', option.value)}
+              onClick={() => onSettingChange('aspectPreset', option.value)}
             >
               {option.label}
             </Button>
           ))}
+        </div>
+      </SettingsGroup>
+
+      <SettingsGroup label={`标题字号 (Title Size ${titleFontSizePx}px)`}>
+        <RangeSlider
+          value={titleFontSizePx}
+          min={24}
+          max={220}
+          step={1}
+          onChange={(v) => onSettingChange('titleFontSizePx', v)}
+        />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {titleSizePresets.map((option) => (
+            <Button
+              key={option.value}
+              variant={titleFontSizePx === option.value ? 'dark' : 'default'}
+              className="small"
+              onClick={() => onSettingChange('titleFontSizePx', option.value)}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <Button
+            variant={settings.autoFitText !== false ? 'dark' : 'default'}
+            className="small"
+            onClick={() => onSettingChange('autoFitText', settings.autoFitText === false)}
+          >
+            自动防溢出
+          </Button>
+        </div>
+      </SettingsGroup>
+
+      <SettingsGroup label="外框 (Frame Border)">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+          <Button
+            variant={showFrameBorder ? 'dark' : 'default'}
+            className="small"
+            onClick={() => onSettingChange('showFrameBorder', true)}
+          >
+            显示
+          </Button>
+          <Button
+            variant={!showFrameBorder ? 'dark' : 'default'}
+            className="small"
+            onClick={() => onSettingChange('showFrameBorder', false)}
+          >
+            隐藏
+          </Button>
+        </div>
+        <RangeSlider
+          value={frameBorderWidth}
+          min={0}
+          max={24}
+          step={1}
+          onChange={(v) => onSettingChange('frameBorderWidth', v)}
+        />
+        <div style={{ marginTop: 12 }}>
+          <ColorPicker
+            value={frameBorderColor}
+            onChange={(v) => onSettingChange('frameBorderColor', v)}
+          />
+        </div>
+      </SettingsGroup>
+
+      <SettingsGroup label="分割线 (Divider)">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Button
+            variant={showDivider ? 'dark' : 'default'}
+            className="small"
+            onClick={() => onSettingChange('showDivider', true)}
+          >
+            显示
+          </Button>
+          <Button
+            variant={!showDivider ? 'dark' : 'default'}
+            className="small"
+            onClick={() => onSettingChange('showDivider', false)}
+          >
+            隐藏
+          </Button>
         </div>
       </SettingsGroup>
 

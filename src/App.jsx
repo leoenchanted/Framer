@@ -23,7 +23,8 @@ export default function App() {
       <main className={styles.main}>
         <Suspense fallback={<div className={styles.loading}>LOADING...</div>}>
           <Routes>
-            <Route path="/" element={<MarketPage />} />
+            <Route path="/" element={<MarketPage mode="public" />} />
+            <Route path="/hide" element={<MarketPage mode="hidden" />} />
             <Route path="/edit/:templateId" element={<WorkbenchPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
