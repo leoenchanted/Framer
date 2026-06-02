@@ -10,7 +10,7 @@ export default function CanvasPreview({ template }) {
   const { Component: TemplateComponent } = template;
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-canvas-preview>
       {!imageBlobUrl ? (
         <EmptyState />
       ) : (

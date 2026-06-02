@@ -32,3 +32,27 @@
 .trigger input[type='file'] {
   display: none;
 }
+
+.status,
+.error {
+  width: 100%;
+  margin-top: -8px;
+  padding: 10px 12px;
+  border: 2px solid var(--text-dark);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #000000;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.status {
+  background: #fff8cf;
+  color: var(--text-dark);
+}
+
+.error {
+  background: var(--nothing-red);
+  color: #ffffff;
+}

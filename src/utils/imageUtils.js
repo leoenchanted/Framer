@@ -1,17 +1,35 @@
-export function getImageDimensions(file) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 export function createBlobUrl(file) {
   return URL.createObjectURL(file);
+}
+
+export function getImageDimensionsFromUrl(src, timeoutMs = 8000) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    let timeoutId;
+
+    function cleanup() {
+      window.clearTimeout(timeoutId);
+      img.onload = null;
+      img.onerror = null;
+    }
+
+    img.onload = () => {
+      cleanup();
+      resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+
+    img.onerror = () => {
+      cleanup();
+      reject(new Error('Image decode failed'));
+    };
+
+    timeoutId = window.setTimeout(() => {
+      cleanup();
+      reject(new Error('Image decode timed out'));
+    }, timeoutMs);
+
+    img.src = src;
+  });
 }
 
 export function revokeBlobUrl(url) {

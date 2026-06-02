@@ -163,7 +163,7 @@ const MyTemplate = forwardRef(function MyTemplate({ imageSrc, settings }, ref) {
 }
 ```
 
-Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `UPDATE_SETTING`, `SET_EXTRACTED_COLORS`, `SET_EXPORT_QUALITY`, `RESET_IMAGE`
+Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SET_IMAGE_METADATA_TEXT`, `UPDATE_SETTING`, `SET_EXTRACTED_COLORS`, `SET_EXPORT_QUALITY`, `RESET_IMAGE`
 
 `SELECT_TEMPLATE` 会重置 `imageBlob` / `imageBlobUrl` / `imageDimensions` / `extractedColors` / `exportQuality`，保证每个模板都需要重新上传照片，避免跨模板串图和串主色。
 
@@ -214,6 +214,10 @@ vite-plugin-pwa           ^0.21
 - **registry.js 使用 `import.meta.glob`**: Vite 静态分析，动态模板字符串 import 不生效
 - **色彩提取为纯 JS 实现**: 未使用 color-thief 包，避免 Node Canvas 依赖问题
 - **Blob URL 生命周期**: 图片上传生成的 `imageBlobUrl` 由 `EditorProvider` 在 URL 变更或卸载时统一 revoke
+- **手机上传优先预览**: `UploadButton` 选中文件后必须先 `createBlobUrl` 并 dispatch `UPLOAD_IMAGE`，让预览立即出现；尺寸、EXIF、主色提取全部异步补齐，不得阻塞第一帧预览
+- **图片尺寸读取**: 使用 `getImageDimensionsFromUrl(blobUrl)` 通过 object URL 解码，不要再用 `FileReader.readAsDataURL` 整张转 base64，避免手机大图内存压力
+- **上传失败提示**: 手机 HEIC/HEIF 或浏览器不可解码图片要显示明确错误提示，并建议导出 JPG/PNG；不能静默无反应
+- **移动端上传体验**: 上传成功后可滚动到 `[data-canvas-preview]`，因为手机布局中控制面板在上、预览在下
 - **EXIF 解析**: `src/utils/exifReader.js` 直接 import `exif-js`，不要依赖全局 CDN 注入
 - **模板可接收图片上下文**: `CanvasPreview` 会向模板传入 `imageDimensions` 和 `extractedColors`，用于自动横竖屏和主色渲染；旧模板可忽略这些 prop
 - **模板可隐藏通用控件**: `config.hiddenBaseControls` 支持隐藏 `padding` / `bgColor` / `textColor` / `textContent` / `fontSize`，用于保持模板独立控制面板

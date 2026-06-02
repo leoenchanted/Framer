@@ -30,15 +30,29 @@ function reducer(state, action) {
       };
     }
     case 'UPLOAD_IMAGE': {
-      const { file, blobUrl, dimensions, exifText } = action.payload;
+      const { file, blobUrl } = action.payload;
       return {
         ...state,
         imageBlob: file,
         imageBlobUrl: blobUrl,
-        imageDimensions: dimensions,
+        imageDimensions: null,
+        extractedColors: [],
+      };
+    }
+    case 'SET_IMAGE_DIMENSIONS': {
+      return {
+        ...state,
+        imageDimensions: action.payload,
+      };
+    }
+    case 'SET_IMAGE_METADATA_TEXT': {
+      const text = action.payload;
+      if (!text) return state;
+      return {
+        ...state,
         settings: {
           ...state.settings,
-          textContent: exifText || state.settings.textContent || '',
+          textContent: state.settings.textContent || text,
         },
       };
     }
