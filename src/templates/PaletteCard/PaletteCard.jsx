@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useMemo, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getReadableTextColor } from '../../utils/colorContrast.js';
 import { getPaletteCardLayout } from './paletteCardLayout.js';
 import styles from './PaletteCard.module.css';
@@ -26,11 +26,39 @@ const fontPresets = {
   },
 };
 
-function getPreviewMaxHeight() {
-  if (typeof window === 'undefined') return 620;
+function getFallbackPreviewBounds() {
+  if (typeof window === 'undefined') {
+    return {
+      width: 992,
+      height: 620,
+    };
+  }
   const ratio = window.innerWidth < 768 ? 0.55 : 0.7;
   const chromeOffset = window.innerWidth < 768 ? 32 : 48;
-  return Math.max(260, Math.floor(window.innerHeight * ratio - chromeOffset));
+  const height = Math.max(260, Math.floor(window.innerHeight * ratio - chromeOffset));
+
+  return {
+    width: Math.floor(height * 1.6),
+    height,
+  };
+}
+
+function getPreviewBoundsFromRoot(root) {
+  if (typeof window === 'undefined' || !root) return getFallbackPreviewBounds();
+
+  const holder = root.parentElement?.parentElement;
+  const holderRect = holder?.getBoundingClientRect();
+
+  if (holderRect?.width && holderRect?.height) {
+    const inset = window.innerWidth < 768 ? 12 : 0;
+
+    return {
+      width: Math.max(180, Math.floor(holderRect.width - inset)),
+      height: Math.max(180, Math.floor(holderRect.height - inset)),
+    };
+  }
+
+  return getFallbackPreviewBounds();
 }
 
 function getTextLengthFactor(text) {
@@ -84,6 +112,7 @@ const PaletteCard = forwardRef(function PaletteCard(
   { imageSrc, settings, imageDimensions, extractedColors = [] },
   ref
 ) {
+  const rootRef = useRef(null);
   const {
     textContent = '',
     titleFontSizePx = 116,
@@ -109,16 +138,18 @@ const PaletteCard = forwardRef(function PaletteCard(
     photoPosition,
   });
   const { orientation, layout, isVerticalLayout, actualAspect, baseSize } = layoutConfig;
-  const [previewMaxHeight, setPreviewMaxHeight] = useState(getPreviewMaxHeight);
+  const [previewBounds, setPreviewBounds] = useState(getFallbackPreviewBounds);
   const color = paletteColor || extractedColors[0] || '#e3d74f';
   const readableTextColor =
     cardTextColorMode === 'custom' ? cardTextColor : getReadableTextColor(color);
   const title = cardTitle || 'COLOR FIELD';
-  const meta = cardMeta || textContent || 'SHOT ON FRAME.OS';
+  const meta = cardMeta || textContent || '';
   const actualRatio = actualAspect.width / actualAspect.height;
-  const previewMaxWidth = Math.floor(previewMaxHeight * actualRatio);
+  const previewMaxWidth = Math.floor(
+    Math.min(previewBounds.width, previewBounds.height * actualRatio)
+  );
   const maxFrameWidth = orientation === 'portrait' ? 760 : 980;
-  const frameWidth = Math.max(220, Math.min(maxFrameWidth, previewMaxWidth));
+  const frameWidth = Math.max(1, Math.min(maxFrameWidth, previewMaxWidth));
   const typography = useMemo(
     () => getTypographyVars({
       titleFontSizePx,
@@ -134,13 +165,39 @@ const PaletteCard = forwardRef(function PaletteCard(
   const dividerWidth = showDivider ? borderWidth : 0;
   const borderColor = frameBorderColor || '#000000';
 
+  const setRootRef = useCallback((node) => {
+    rootRef.current = node;
+
+    if (typeof ref === 'function') {
+      ref(node);
+    } else if (ref) {
+      ref.current = node;
+    }
+  }, [ref]);
+
   useEffect(() => {
-    function handleResize() {
-      setPreviewMaxHeight(getPreviewMaxHeight());
+    function syncPreviewBounds() {
+      setPreviewBounds(getPreviewBoundsFromRoot(rootRef.current));
     }
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    syncPreviewBounds();
+
+    const holder = rootRef.current?.parentElement?.parentElement;
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && holder
+        ? new ResizeObserver(syncPreviewBounds)
+        : null;
+
+    resizeObserver?.observe(holder);
+
+    window.addEventListener('resize', syncPreviewBounds);
+    window.visualViewport?.addEventListener('resize', syncPreviewBounds);
+
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', syncPreviewBounds);
+      window.visualViewport?.removeEventListener('resize', syncPreviewBounds);
+    };
   }, []);
 
   const photoPane = (
@@ -170,7 +227,6 @@ const PaletteCard = forwardRef(function PaletteCard(
       }}
     >
       <div className={styles.kicker}>
-        <span>PRIMARY CHROMA</span>
         <span>{color.toUpperCase()}</span>
       </div>
       <div className={styles.titleWrap}>
@@ -178,14 +234,14 @@ const PaletteCard = forwardRef(function PaletteCard(
       </div>
       <div className={styles.bottomBlock}>
         <p className={styles.subtitle}>{cardSubtitle}</p>
-        <p className={styles.meta}>{meta}</p>
+        {meta && <p className={styles.meta}>{meta}</p>}
       </div>
     </section>
   );
 
   return (
     <div
-      ref={ref}
+      ref={setRootRef}
       className={`${styles.root} ${orientation === 'portrait' ? styles.portrait : styles.landscape} ${styles[`layout${layout}`]}`}
       data-template-root
       data-export-mode="scale-preview"

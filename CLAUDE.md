@@ -179,7 +179,7 @@ Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SE
 
 - **Desktop** ≥1024px: 两栏 `380px + 1fr`，控制面板 sticky
 - **Tablet** 768-1023px: 两栏 `300px + 1fr`
-- **Mobile** <768px: 单栏堆叠，控制面板移到预览下方
+- **Mobile** <768px: 一屏内上下编辑台，预览固定在上方，设置面板在下方独立滚动；外层页面不应整体滚动导致预览离开视口
 
 ## PWA
 
@@ -217,9 +217,11 @@ vite-plugin-pwa           ^0.21
 - **手机上传优先预览**: `UploadButton` 选中文件后必须先 `createBlobUrl` 并 dispatch `UPLOAD_IMAGE`，让预览立即出现；尺寸、EXIF、主色提取全部异步补齐，不得阻塞第一帧预览
 - **图片尺寸读取**: 使用 `getImageDimensionsFromUrl(blobUrl)` 通过 object URL 解码，不要再用 `FileReader.readAsDataURL` 整张转 base64，避免手机大图内存压力
 - **上传失败提示**: 手机 HEIC/HEIF 或浏览器不可解码图片要显示明确错误提示，并建议导出 JPG/PNG；不能静默无反应
-- **移动端上传体验**: 上传成功后可滚动到 `[data-canvas-preview]`，因为手机布局中控制面板在上、预览在下
+- **移动端上传体验**: 手机布局中预览固定在上、设置面板在下方独立滚动；上传成功后不要把外层页面滚走，预览应保持可见
 - **EXIF 解析**: `src/utils/exifReader.js` 直接 import `exif-js`，不要依赖全局 CDN 注入
 - **模板可接收图片上下文**: `CanvasPreview` 会向模板传入 `imageDimensions` 和 `extractedColors`，用于自动横竖屏和主色渲染；旧模板可忽略这些 prop
+- **新模板移动端预览规范**: 新增模板必须适配 `config.fitPreview` 的预览容器，移动端要按当前预览框实际宽高等比缩小，保证完整成片始终可见；不要用 `window.innerHeight` / viewport 估算模板尺寸导致内容超出上方预览框
+- **新模板尺寸计算**: 若模板需要动态计算预览尺寸，应读取实际预览容器尺寸（例如通过根节点父级或 `ResizeObserver`），用 `min(containerWidth, containerHeight * aspectRatio)` 之类的方式计算宽度；导出尺寸仍通过 `data-export-base-width` / `data-export-base-height` 或模板自己的导出逻辑控制
 - **模板可隐藏通用控件**: `config.hiddenBaseControls` 支持隐藏 `padding` / `bgColor` / `textColor` / `textContent` / `fontSize`，用于保持模板独立控制面板
 - **模板市场发布状态**: `config.visibility` 控制市场展示位置，`public` 只显示在 `/`，`hidden` 只显示在 `/hide`；当前正式市场只保留 PaletteCard
 - **模板说明弹窗**: `config.description` 和 `config.capabilities` 会显示在模板卡片右上角感叹号弹窗中；点击感叹号不能触发模板跳转
@@ -230,7 +232,7 @@ vite-plugin-pwa           ^0.21
 - **预览等比导出**: PaletteCard 根节点使用 `data-export-mode="scale-preview"`、`data-export-base-width`、`data-export-base-height`；`useExport` 保持预览 DOM 尺寸，只用 html2canvas `scale` 等比例放大，避免导出重排
 - **导出质量缩放**: PaletteCard 原始画质按原图可用像素推导最大成片尺寸，高清为原始尺寸 `0.8x`，标准为原始尺寸 `0.5x`，长宽必须同时按同一系数缩放
 - **自动对比文字**: `src/utils/colorContrast.js` 提供 `getReadableTextColor(hex)`；PaletteCard 默认 `cardTextColorMode: 'auto'`，手动选色后切到 `custom`
-- **PaletteCard 完整预览**: `config.fitPreview` 会让 `CanvasPreview` 隐藏滚动条；PaletteCard 根据 viewport 高度和画幅比例计算预览最大宽度，保证整张成片可见
+- **PaletteCard 完整预览**: `config.fitPreview` 会让 `CanvasPreview` 隐藏滚动条；PaletteCard 根据实际预览容器宽高和画幅比例计算最大宽度，保证整张成片在移动端上方预览框内完整可见
 - **PaletteCard 文字保护**: `titleFontSizePx` 是用户选择的目标 px 字号；`autoFitText` 开启时会根据画幅比例、字体预设、标题长度和预览尺寸缩放，防止文字溢出；色卡区域使用三段 grid，顶部色值、标题、底部文案都必须保留可见区域
 - **PaletteCard 边框**: `showFrameBorder`、`frameBorderWidth`、`frameBorderColor` 控制外框；`showDivider` 控制照片和色卡之间的分割线，默认沿用外框颜色和粗细
 - **PaletteCard 图片比例**: 照片必须通过 `.imageFrame` 的 `background-image` + `background-size: cover` 填充裁切，不允许拉伸变形；可见图像不要用 `<img object-fit>` 承载，因为 html2canvas 可能在导出时拉伸它；隐藏 `<img>` 仅用于预加载

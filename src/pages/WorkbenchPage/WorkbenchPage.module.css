@@ -1,9 +1,20 @@
 .layout {
   display: grid;
-  grid-template-columns: 380px 1fr;
+  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-areas: 'controls preview';
   gap: 40px;
   width: 100%;
   align-items: start;
+}
+
+.controlsPane {
+  grid-area: controls;
+  min-width: 0;
+}
+
+.previewPane {
+  grid-area: preview;
+  min-width: 0;
 }
 
 .notFound {
@@ -17,14 +28,27 @@
 
 @media (max-width: 1023px) {
   .layout {
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 300px minmax(0, 1fr);
     gap: 24px;
   }
 }
 
 @media (max-width: 767px) {
   .layout {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(240px, 42svh, 360px) minmax(0, 1fr);
+    grid-template-areas:
+      'preview'
+      'controls';
+    gap: 18px;
+    align-items: stretch;
+    height: var(--workbench-mobile-height, calc(100svh - 114px));
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .controlsPane,
+  .previewPane {
+    min-height: 0;
   }
 }

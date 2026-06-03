@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../../../context/EditorContext.jsx';
 import { readExif } from '../../../utils/exifReader.js';
 import { extractColorsFromImage } from '../../../utils/colorExtractor.js';
@@ -55,10 +55,19 @@ function scrollPreviewIntoView() {
 }
 
 export default function UploadButton() {
-  const { dispatch } = useEditor();
+  const { state, dispatch } = useEditor();
   const uploadRunRef = useRef(0);
   const [status, setStatus] = useState('idle');
   const [message, setMessage] = useState('');
+  const { imageBlobUrl } = state;
+
+  useEffect(() => {
+    if (imageBlobUrl) return;
+
+    uploadRunRef.current += 1;
+    setStatus('idle');
+    setMessage('');
+  }, [imageBlobUrl]);
 
   async function handleFile(file) {
     if (!file) return;
