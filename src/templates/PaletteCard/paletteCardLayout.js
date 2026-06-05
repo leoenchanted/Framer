@@ -105,7 +105,7 @@ export function getPaletteCardLayout({
   const actualAspect =
     isAutoAspect
       ? getAutoAspect({ imageSize, isVerticalLayout, borderWidth, dividerWidth })
-      : orientation === 'portrait'
+      : isVerticalLayout
       ? { width: selectedAspect.height, height: selectedAspect.width }
       : { width: selectedAspect.width, height: selectedAspect.height };
   const actualRatio = actualAspect.width / actualAspect.height;

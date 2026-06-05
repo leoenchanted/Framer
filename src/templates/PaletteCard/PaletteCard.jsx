@@ -108,9 +108,10 @@ function getImageFrameStyle({
 
 function getTextLengthFactor(text) {
   const length = [...(text || '')].length;
-  if (length > 22) return 0.62;
-  if (length > 16) return 0.72;
-  if (length > 10) return 0.84;
+  if (length > 34) return 0.42;
+  if (length > 24) return 0.52;
+  if (length > 16) return 0.64;
+  if (length > 10) return 0.78;
   return 1;
 }
 
@@ -118,6 +119,13 @@ function getAspectTextFactor(actualRatio) {
   if (actualRatio > 2.05 || actualRatio < 0.5) return 0.62;
   if (actualRatio > 1.68 || actualRatio < 0.75) return 0.76;
   return 1;
+}
+
+function getTitleLineHeight(titleSize) {
+  if (titleSize < 18) return 1.16;
+  if (titleSize < 30) return 1.1;
+  if (titleSize < 52) return 1.04;
+  return 0.98;
 }
 
 function getTypographyVars({
@@ -137,15 +145,16 @@ function getTypographyVars({
   const lengthFactor = autoFitText ? getTextLengthFactor(title) : 1;
   const baseTitleSize = Number(titleFontSizePx) || 116;
   const titleSize = Math.round(
-    Math.max(12, baseTitleSize * fontConfig.sizeFactor * ratioFactor * lengthFactor * compactScale)
+    Math.max(10, baseTitleSize * 0.72 * fontConfig.sizeFactor * ratioFactor * lengthFactor * compactScale)
   );
   const subtitleSize = Math.round(Math.max(7, titleSize * 0.24));
   const metaSize = Math.round(Math.max(6, titleSize * 0.105));
   const kickerSize = Math.round(Math.max(6, titleSize * 0.12));
   const panelPadding = Math.round(
-    Math.max(6, Math.min(54, 46 * ratioFactor * compactScale))
+    Math.max(8, Math.min(28, 24 * ratioFactor * compactScale))
   );
-  const panelGap = Math.round(Math.max(4, Math.min(28, 24 * compactScale)));
+  const panelGap = Math.round(Math.max(4, Math.min(18, 16 * compactScale)));
+  const titleLineHeight = getTitleLineHeight(titleSize);
 
   return {
     fontConfig,
@@ -155,6 +164,7 @@ function getTypographyVars({
     kickerSize,
     panelPadding,
     panelGap,
+    titleLineHeight,
   };
 }
 
@@ -298,6 +308,7 @@ const PaletteCard = forwardRef(function PaletteCard(
         '--palette-title-font': typography.fontConfig.title,
         '--palette-body-font': typography.fontConfig.body,
         '--palette-title-size': `${typography.titleSize}px`,
+        '--palette-title-line-height': typography.titleLineHeight,
         '--palette-subtitle-size': `${typography.subtitleSize}px`,
         '--palette-meta-size': `${typography.metaSize}px`,
         '--palette-kicker-size': `${typography.kickerSize}px`,

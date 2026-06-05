@@ -23,7 +23,7 @@ const config = {
     textColor: '#000000',
     textContent: '',
     fontSize: 'medium',
-    titleFontSizePx: 116,
+    titleFontSizePx: 72,
     autoFitText: true,
     fontFamily: 'Bebas Neue',
     cardTitle: '',

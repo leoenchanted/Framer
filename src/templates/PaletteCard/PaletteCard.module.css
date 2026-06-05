@@ -111,15 +111,16 @@
 }
 
 .title {
-  max-width: min(100%, 10ch);
+  max-width: 100%;
   margin: 0;
   font-family: var(--palette-title-font);
   font-size: var(--palette-title-size);
   font-weight: 800;
   letter-spacing: 0;
-  line-height: 0.82;
+  line-height: var(--palette-title-line-height, 1.04);
   text-align: center;
   overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 @media (max-width: 767px) {

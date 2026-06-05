@@ -28,9 +28,10 @@ const fontPresets = {
 // ============ Helpers ============
 function getTextLengthFactor(text) {
   const length = [...(text || '')].length;
-  if (length > 22) return 0.62;
-  if (length > 16) return 0.72;
-  if (length > 10) return 0.84;
+  if (length > 34) return 0.42;
+  if (length > 24) return 0.52;
+  if (length > 16) return 0.64;
+  if (length > 10) return 0.78;
   return 1;
 }
 
@@ -38,6 +39,13 @@ function getAspectTextFactor(actualRatio) {
   if (actualRatio > 2.05 || actualRatio < 0.5) return 0.62;
   if (actualRatio > 1.68 || actualRatio < 0.75) return 0.76;
   return 1;
+}
+
+function getTitleLineHeight(titleSize) {
+  if (titleSize < 18) return 1.16;
+  if (titleSize < 30) return 1.1;
+  if (titleSize < 52) return 1.04;
+  return 0.98;
 }
 
 function getTypographyVars({
@@ -57,14 +65,15 @@ function getTypographyVars({
   const lengthFactor = autoFitText ? getTextLengthFactor(title) : 1;
   const baseTitleSize = Number(titleFontSizePx) || 116;
   const titleSize = Math.round(
-    Math.max(12, baseTitleSize * fontConfig.sizeFactor * ratioFactor * lengthFactor * compactScale)
+    Math.max(10, baseTitleSize * 0.72 * fontConfig.sizeFactor * ratioFactor * lengthFactor * compactScale)
   );
   const subtitleSize = Math.round(Math.max(7, titleSize * 0.24));
   const metaSize = Math.round(Math.max(6, titleSize * 0.105));
   const kickerSize = Math.round(Math.max(6, titleSize * 0.12));
   const panelPadding = Math.round(
-    Math.max(6, Math.min(54, 46 * ratioFactor * compactScale))
+    Math.max(8, Math.min(28, 24 * ratioFactor * compactScale))
   );
+  const titleLineHeight = getTitleLineHeight(titleSize);
 
   return {
     fontConfig,
@@ -73,6 +82,7 @@ function getTypographyVars({
     metaSize,
     kickerSize,
     panelPadding,
+    titleLineHeight,
   };
 }
 
@@ -131,26 +141,47 @@ function drawImageCover(ctx, img, x, y, width, height, {
   ctx.drawImage(img, sx, sy, sw, sh, x, y, width, height);
 }
 
-/**
- * Fill text with truncation if it exceeds maxWidth
- */
-function fillTextWithMaxWidth(ctx, text, x, y, maxWidth) {
-  const metrics = ctx.measureText(text);
-  if (metrics.width <= maxWidth) {
-    ctx.fillText(text, x, y);
-    return;
-  }
+function getWrappedLines(ctx, text, maxWidth, maxLines) {
+  const lines = [];
+  let current = '';
 
-  // Truncate with ellipsis
-  for (let i = text.length - 1; i > 0; i--) {
-    const test = text.slice(0, i) + '...';
-    if (ctx.measureText(test).width <= maxWidth) {
-      ctx.fillText(test, x, y);
-      return;
+  for (const char of [...text]) {
+    const candidate = current + char;
+    if (current && ctx.measureText(candidate).width > maxWidth) {
+      lines.push(current);
+      current = char.trimStart();
+
+      if (lines.length === maxLines) break;
+    } else {
+      current = candidate;
     }
   }
 
-  ctx.fillText('...', x, y);
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+
+  if (lines.length === maxLines && ctx.measureText(lines[maxLines - 1]).width > maxWidth) {
+    let last = lines[maxLines - 1];
+    while (last.length > 1 && ctx.measureText(`${last}...`).width > maxWidth) {
+      last = last.slice(0, -1);
+    }
+    lines[maxLines - 1] = `${last}...`;
+  }
+
+  return lines;
+}
+
+function fillWrappedCenteredText(ctx, text, x, centerY, maxWidth, maxHeight, fontSize, lineHeightFactor) {
+  const lineHeight = fontSize * lineHeightFactor;
+  const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+  const lines = getWrappedLines(ctx, text, maxWidth, maxLines);
+  const totalHeight = lines.length * lineHeight;
+  const startY = centerY - totalHeight / 2 + lineHeight / 2;
+
+  lines.forEach((line, index) => {
+    ctx.fillText(line, x, startY + index * lineHeight);
+  });
 }
 
 // ============ Main Export Function ============
@@ -239,6 +270,7 @@ export async function exportPaletteCardToCanvas({
     metaSize: typographyRaw.metaSize * typoScale,
     kickerSize: typographyRaw.kickerSize * typoScale,
     panelPadding: typographyRaw.panelPadding * typoScale,
+    titleLineHeight: typographyRaw.titleLineHeight,
   };
 
   // ============ Draw ============
@@ -331,12 +363,15 @@ export async function exportPaletteCardToCanvas({
     ctx.textAlign = 'center';
     ctx.font = `800 ${typography.titleSize}px ${typography.fontConfig.title}`;
     ctx.textBaseline = 'middle';
-    fillTextWithMaxWidth(
+    fillWrappedCenteredText(
       ctx,
       titleText,
       colorX + colorW / 2,
       colorY + colorH / 2,
-      maxTextWidth
+      maxTextWidth,
+      colorH - padding * 2 - typography.kickerSize * 1.6,
+      typography.titleSize,
+      typography.titleLineHeight
     );
   }
 
