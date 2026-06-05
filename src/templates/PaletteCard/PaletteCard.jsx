@@ -46,19 +46,64 @@ function getFallbackPreviewBounds() {
 function getPreviewBoundsFromRoot(root) {
   if (typeof window === 'undefined' || !root) return getFallbackPreviewBounds();
 
-  const holder = root.parentElement?.parentElement;
+  const holder = root.closest('[data-preview-bounds]');
   const holderRect = holder?.getBoundingClientRect();
 
   if (holderRect?.width && holderRect?.height) {
-    const inset = window.innerWidth < 768 ? 12 : 0;
-
     return {
-      width: Math.max(180, Math.floor(holderRect.width - inset)),
-      height: Math.max(180, Math.floor(holderRect.height - inset)),
+      width: Math.max(180, Math.floor(holderRect.width)),
+      height: Math.max(180, Math.floor(holderRect.height)),
     };
   }
 
   return getFallbackPreviewBounds();
+}
+
+function getPhotoPaneRatio({ actualRatio, isVerticalLayout }) {
+  return isVerticalLayout ? actualRatio * 2 : actualRatio / 2;
+}
+
+function getPaneDimensions({ frameWidth, actualRatio, isVerticalLayout }) {
+  const frameHeight = frameWidth / actualRatio;
+
+  return {
+    frameHeight,
+    colorPaneWidth: isVerticalLayout ? frameWidth : frameWidth / 2,
+    colorPaneHeight: isVerticalLayout ? frameHeight / 2 : frameHeight,
+  };
+}
+
+function getImageFrameStyle({
+  imageSrc,
+  imageDimensions,
+  paneRatio,
+  isAutoAspect,
+  cropX,
+  cropY,
+  cropZoom,
+}) {
+  if (!imageDimensions?.width || !imageDimensions?.height) {
+    return {
+      backgroundImage: `url("${imageSrc}")`,
+      backgroundPosition: 'center center',
+      backgroundSize: 'cover',
+    };
+  }
+
+  const imageRatio = imageDimensions.width / imageDimensions.height;
+  const zoom = isAutoAspect ? 1 : Math.max(1, Number(cropZoom) || 1);
+  const x = isAutoAspect ? 50 : Math.min(100, Math.max(0, Number(cropX) || 50));
+  const y = isAutoAspect ? 50 : Math.min(100, Math.max(0, Number(cropY) || 50));
+  const backgroundSize =
+    imageRatio > paneRatio
+      ? `auto ${Math.round(100 * zoom * 100) / 100}%`
+      : `${Math.round(100 * zoom * 100) / 100}% auto`;
+
+  return {
+    backgroundImage: `url("${imageSrc}")`,
+    backgroundPosition: `${x}% ${y}%`,
+    backgroundSize,
+  };
 }
 
 function getTextLengthFactor(text) {
@@ -81,22 +126,26 @@ function getTypographyVars({
   fontPreset,
   actualRatio,
   title,
-  previewMaxWidth,
+  colorPaneWidth,
+  colorPaneHeight,
 }) {
   const fontConfig = fontPresets[fontPreset] || fontPresets.poster;
-  const compactScale = Math.min(1, Math.max(0.42, previewMaxWidth / 760));
+  const widthScale = colorPaneWidth / 430;
+  const heightScale = colorPaneHeight / 340;
+  const compactScale = Math.min(1, Math.max(0.16, Math.min(widthScale, heightScale)));
   const ratioFactor = autoFitText ? getAspectTextFactor(actualRatio) : 1;
   const lengthFactor = autoFitText ? getTextLengthFactor(title) : 1;
   const baseTitleSize = Number(titleFontSizePx) || 116;
   const titleSize = Math.round(
-    Math.max(28, baseTitleSize * fontConfig.sizeFactor * ratioFactor * lengthFactor * compactScale)
+    Math.max(12, baseTitleSize * fontConfig.sizeFactor * ratioFactor * lengthFactor * compactScale)
   );
-  const subtitleSize = Math.round(Math.max(15, titleSize * 0.24));
-  const metaSize = Math.round(Math.max(10, titleSize * 0.105));
-  const kickerSize = Math.round(Math.max(10, titleSize * 0.12));
+  const subtitleSize = Math.round(Math.max(7, titleSize * 0.24));
+  const metaSize = Math.round(Math.max(6, titleSize * 0.105));
+  const kickerSize = Math.round(Math.max(6, titleSize * 0.12));
   const panelPadding = Math.round(
-    Math.max(18, Math.min(54, 46 * ratioFactor * Math.min(1, compactScale + 0.18)))
+    Math.max(6, Math.min(54, 46 * ratioFactor * compactScale))
   );
+  const panelGap = Math.round(Math.max(4, Math.min(28, 24 * compactScale)));
 
   return {
     fontConfig,
@@ -105,6 +154,7 @@ function getTypographyVars({
     metaSize,
     kickerSize,
     panelPadding,
+    panelGap,
   };
 }
 
@@ -114,12 +164,9 @@ const PaletteCard = forwardRef(function PaletteCard(
 ) {
   const rootRef = useRef(null);
   const {
-    textContent = '',
     titleFontSizePx = 116,
     autoFitText = true,
-    cardTitle = 'COLOR FIELD',
-    cardSubtitle = 'FRAME.OS PALETTE STUDY',
-    cardMeta = '',
+    cardTitle = '',
     paletteColor = '',
     cardTextColor = '#000000',
     cardTextColorMode = 'auto',
@@ -130,26 +177,39 @@ const PaletteCard = forwardRef(function PaletteCard(
     frameBorderWidth = 4,
     frameBorderColor = '#000000',
     showDivider = true,
+    cropX = 50,
+    cropY = 50,
+    cropZoom = 1,
   } = settings;
 
   const layoutConfig = getPaletteCardLayout({
     imageDimensions,
     aspectPreset,
     photoPosition,
+    showFrameBorder,
+    frameBorderWidth,
+    showDivider,
   });
-  const { orientation, layout, isVerticalLayout, actualAspect, baseSize } = layoutConfig;
+  const {
+    orientation,
+    layout,
+    isVerticalLayout,
+    isAutoAspect,
+    actualAspect,
+    baseSize,
+  } = layoutConfig;
   const [previewBounds, setPreviewBounds] = useState(getFallbackPreviewBounds);
   const color = paletteColor || extractedColors[0] || '#e3d74f';
   const readableTextColor =
     cardTextColorMode === 'custom' ? cardTextColor : getReadableTextColor(color);
-  const title = cardTitle || 'COLOR FIELD';
-  const meta = cardMeta || textContent || '';
+  const title = cardTitle || '';
   const actualRatio = actualAspect.width / actualAspect.height;
   const previewMaxWidth = Math.floor(
     Math.min(previewBounds.width, previewBounds.height * actualRatio)
   );
   const maxFrameWidth = orientation === 'portrait' ? 760 : 980;
   const frameWidth = Math.max(1, Math.min(maxFrameWidth, previewMaxWidth));
+  const paneDimensions = getPaneDimensions({ frameWidth, actualRatio, isVerticalLayout });
   const typography = useMemo(
     () => getTypographyVars({
       titleFontSizePx,
@@ -157,13 +217,31 @@ const PaletteCard = forwardRef(function PaletteCard(
       fontPreset,
       actualRatio,
       title,
-      previewMaxWidth: frameWidth,
+      colorPaneWidth: paneDimensions.colorPaneWidth,
+      colorPaneHeight: paneDimensions.colorPaneHeight,
     }),
-    [titleFontSizePx, autoFitText, fontPreset, actualRatio, title, frameWidth]
+    [
+      titleFontSizePx,
+      autoFitText,
+      fontPreset,
+      actualRatio,
+      title,
+      paneDimensions.colorPaneWidth,
+      paneDimensions.colorPaneHeight,
+    ]
   );
   const borderWidth = showFrameBorder ? Math.max(0, Number(frameBorderWidth) || 0) : 0;
   const dividerWidth = showDivider ? borderWidth : 0;
   const borderColor = frameBorderColor || '#000000';
+  const imageFrameStyle = getImageFrameStyle({
+    imageSrc,
+    imageDimensions,
+    paneRatio: getPhotoPaneRatio({ actualRatio, isVerticalLayout }),
+    isAutoAspect,
+    cropX,
+    cropY,
+    cropZoom,
+  });
 
   const setRootRef = useCallback((node) => {
     rootRef.current = node;
@@ -182,7 +260,7 @@ const PaletteCard = forwardRef(function PaletteCard(
 
     syncPreviewBounds();
 
-    const holder = rootRef.current?.parentElement?.parentElement;
+    const holder = rootRef.current?.closest('[data-preview-bounds]');
     const resizeObserver =
       typeof ResizeObserver !== 'undefined' && holder
         ? new ResizeObserver(syncPreviewBounds)
@@ -204,7 +282,7 @@ const PaletteCard = forwardRef(function PaletteCard(
     <section className={styles.photoPane}>
       <div
         className={styles.imageFrame}
-        style={{ backgroundImage: `url("${imageSrc}")` }}
+        style={imageFrameStyle}
       >
         <img className={styles.imagePreload} src={imageSrc} alt="" draggable={false} />
       </div>
@@ -224,17 +302,14 @@ const PaletteCard = forwardRef(function PaletteCard(
         '--palette-meta-size': `${typography.metaSize}px`,
         '--palette-kicker-size': `${typography.kickerSize}px`,
         '--palette-panel-padding': `${typography.panelPadding}px`,
+        '--palette-panel-gap': `${typography.panelGap}px`,
       }}
     >
       <div className={styles.kicker}>
         <span>{color.toUpperCase()}</span>
       </div>
       <div className={styles.titleWrap}>
-        <h2 className={styles.title}>{title}</h2>
-      </div>
-      <div className={styles.bottomBlock}>
-        <p className={styles.subtitle}>{cardSubtitle}</p>
-        {meta && <p className={styles.meta}>{meta}</p>}
+        {title && <h2 className={styles.title}>{title}</h2>}
       </div>
     </section>
   );

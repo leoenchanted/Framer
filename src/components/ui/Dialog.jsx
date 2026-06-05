@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './Dialog.module.css';
 
-export default function Dialog({ open, onClose, children }) {
+export default function Dialog({ open, onClose, children, className = '' }) {
   const overlayRef = useRef(null);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function Dialog({ open, onClose, children }) {
       ref={overlayRef}
       onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
     >
-      <div className={styles.dialog}>
+      <div className={`${styles.dialog} ${className}`}>
         {children}
       </div>
     </div>,

@@ -48,8 +48,8 @@
 .colorPane {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(12px, 2vw, 28px);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--palette-panel-gap, clamp(12px, 2vw, 28px));
   padding: var(--palette-panel-padding, 42px);
   border-left: var(--palette-divider-width, 4px) solid var(--palette-divider-color, #000000);
   overflow: hidden;
@@ -106,44 +106,19 @@
   min-height: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 
 .title {
-  max-width: min(100%, 7.5ch);
+  max-width: min(100%, 10ch);
   margin: 0;
   font-family: var(--palette-title-font);
   font-size: var(--palette-title-size);
   font-weight: 800;
   letter-spacing: 0;
   line-height: 0.82;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-.bottomBlock {
-  display: grid;
-  gap: clamp(8px, 1.5vw, 14px);
-  font-family: var(--palette-body-font);
-  min-width: 0;
-}
-
-.subtitle {
-  max-width: 24ch;
-  font-size: var(--palette-subtitle-size, 24px);
-  font-weight: 700;
-  line-height: 0.95;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-.meta {
-  max-width: 42ch;
-  font-size: var(--palette-meta-size, 12px);
-  font-weight: 700;
-  line-height: 1.35;
-  text-transform: uppercase;
-  opacity: 0.78;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 

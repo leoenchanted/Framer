@@ -120,6 +120,7 @@ export default function ControlPanel({ template }) {
       <Suspense fallback={null}>
         <TemplateControls
           settings={settings}
+          imageSrc={imageBlobUrl}
           extractedColors={extractedColors}
           imageDimensions={imageDimensions}
           onSettingChange={update}

@@ -6,6 +6,9 @@ const configModules = import.meta.glob('./**/config.js', { eager: true });
 // Lazy-load all template components
 const templateComponents = import.meta.glob('./**/*.jsx');
 
+// Eagerly load optional export modules (Canvas-based export for high quality)
+const exportModules = import.meta.glob('./**/export.js', { eager: true });
+
 const registry = [];
 
 Object.entries(configModules).forEach(([configPath, mod]) => {
@@ -16,6 +19,7 @@ Object.entries(configModules).forEach(([configPath, mod]) => {
   // Find matching component paths from the glob results
   const componentKey = `${dir}/${name}.jsx`;
   const controlsKey = `${dir}/${name}Controls.jsx`;
+  const exportKey = `${dir}/export.js`;
 
   registry.push({
     id: config.id,
@@ -31,6 +35,7 @@ Object.entries(configModules).forEach(([configPath, mod]) => {
     fitPreview: config.fitPreview || false,
     Component: lazy(templateComponents[componentKey]),
     Controls: lazy(templateComponents[controlsKey] || (() => Promise.resolve({ default: () => null }))),
+    exportCanvas: exportModules[exportKey]?.default || null,
   });
 });
 

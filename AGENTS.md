@@ -107,11 +107,11 @@ export default {
     textContent: '',
     fontSize: 'medium',
     fontFamily: 'Space Grotesk',
-    // PaletteCard 专属: cardTitle, cardSubtitle, cardMeta,
+    // PaletteCard 专属: cardTitle,
     // paletteColor, paletteColorMode, cardTextColor, cardTextColorMode,
     // aspectPreset, photoPosition, fontPreset, titleFontSizePx,
     // autoFitText, showFrameBorder, frameBorderWidth,
-    // frameBorderColor, showDivider
+    // frameBorderColor, showDivider, cropX, cropY, cropZoom
   },
   hiddenBaseControls: ['padding'], // 可选: 隐藏无意义通用控件
   colorPaletteSetting: 'bgColor',  // 可选: 智能色板点击写入的 setting key
@@ -227,12 +227,14 @@ vite-plugin-pwa           ^0.21
 - **模板说明弹窗**: `config.description` 和 `config.capabilities` 会显示在模板卡片右上角感叹号弹窗中；点击感叹号不能触发模板跳转
 - **隐藏市场返回路径**: 从 `/hide` 进入模板编辑器会把返回路径写入 route state，控制面板返回按钮应回到 `/hide`
 - **智能色板目标字段**: `config.colorPaletteSetting` 指定提取色板点击后写入的 setting key；PaletteCard 使用 `paletteColor`
-- **PaletteCard 比例系统**: `aspectPreset` 支持 `auto` / `4:3` / `16:9` / `20:9` / `5:4`；竖图自动转置为 `3:4` / `9:16` / `9:20` / `4:5`
-- **PaletteCard 布局计算**: `src/templates/PaletteCard/paletteCardLayout.js` 负责横竖判断、比例解析、默认照片位置、原始导出尺寸和质量档位等比例缩放
-- **预览等比导出**: PaletteCard 根节点使用 `data-export-mode="scale-preview"`、`data-export-base-width`、`data-export-base-height`；`useExport` 保持预览 DOM 尺寸，只用 html2canvas `scale` 等比例放大，避免导出重排
+- **PaletteCard 比例系统**: `aspectPreset` 支持 `auto` / `4:3` / `16:9` / `20:9` / `5:4`；`auto` 不裁切，默认左右布局，照片在左、右侧生成与原图同像素尺寸的色卡；非 `auto` 比例按模板画幅裁切照片，竖图仍自动转置为 `3:4` / `9:16` / `9:20` / `4:5`
+- **PaletteCard 裁切设置**: `cropX` / `cropY` 是 0-100 的取景位置百分比，`cropZoom` 是 1-3 的额外放大倍数；这些设置只作用于非 `auto` 比例，裁切必须通过 Dialog 弹窗/卡片完成，在弹窗里选择比例、触摸/拖拽取景、调整缩放，点击确认后才写回主预览；预览和导出必须使用同一套 cover + background-position 数学
+- **PaletteCard 布局计算**: `src/templates/PaletteCard/paletteCardLayout.js` 负责横竖判断、比例解析、默认照片位置、边框/分割线尺寸、原始导出尺寸和质量档位等比例缩放；PaletteCard 的 DOM 预览和 Canvas 导出都必须从这里取尺寸
+- **PaletteCard 布局控制**: 用户通过“左右/上下 + 反转”控制照片和色卡顺序，内部映射到 `photoPosition: left/right/top/bottom`；左右默认照片左色卡右，反转后色卡左照片右；上下默认照片上色卡下，反转后色卡上照片下
+- **预览等比导出**: PaletteCard 优先使用 `src/templates/PaletteCard/export.js` 暴露的 Canvas 导出；根节点仍保留 `data-export-mode="scale-preview"`、`data-export-base-width`、`data-export-base-height` 作为 html2canvas 兜底路径，避免导出重排
 - **导出质量缩放**: PaletteCard 原始画质按原图可用像素推导最大成片尺寸，高清为原始尺寸 `0.8x`，标准为原始尺寸 `0.5x`，长宽必须同时按同一系数缩放
 - **自动对比文字**: `src/utils/colorContrast.js` 提供 `getReadableTextColor(hex)`；PaletteCard 默认 `cardTextColorMode: 'auto'`，手动选色后切到 `custom`
-- **PaletteCard 完整预览**: `config.fitPreview` 会让 `CanvasPreview` 隐藏滚动条；PaletteCard 根据实际预览容器宽高和画幅比例计算最大宽度，保证整张成片在移动端上方预览框内完整可见
-- **PaletteCard 文字保护**: `titleFontSizePx` 是用户选择的目标 px 字号；`autoFitText` 开启时会根据画幅比例、字体预设、标题长度和预览尺寸缩放，防止文字溢出；色卡区域使用三段 grid，顶部色值、标题、底部文案都必须保留可见区域
+- **PaletteCard 完整预览**: `config.fitPreview` 会让 `CanvasPreview` 隐藏滚动条并提供稳定的 `[data-preview-bounds]` 测量节点；PaletteCard 只能读取这个稳定预览框的宽高计算最大宽度，不能读取被模板自身撑开的高度，否则网页端会出现预览持续变小的反馈循环
+- **PaletteCard 文字保护**: 色卡只渲染顶部色值标识和居中的 `cardTitle`；`cardTitle` 默认空白，由用户自填，不能再自动显示默认标题、副标题或备注；`titleFontSizePx` 是用户选择的目标 px 字号；`autoFitText` 开启时会根据画幅比例、字体预设、标题长度和色卡面板实际宽高缩放，防止文字溢出；移动端预览里字号、padding、gap 都必须按色卡面板比例缩小，顶部色值和居中文字都必须保留可见区域
 - **PaletteCard 边框**: `showFrameBorder`、`frameBorderWidth`、`frameBorderColor` 控制外框；`showDivider` 控制照片和色卡之间的分割线，默认沿用外框颜色和粗细
 - **PaletteCard 图片比例**: 照片必须通过 `.imageFrame` 的 `background-image` + `background-size: cover` 填充裁切，不允许拉伸变形；可见图像不要用 `<img object-fit>` 承载，因为 html2canvas 可能在导出时拉伸它；隐藏 `<img>` 仅用于预加载

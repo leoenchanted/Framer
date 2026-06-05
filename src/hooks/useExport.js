@@ -2,17 +2,66 @@ import { useState, useCallback } from 'react';
 import html2canvas from 'html2canvas';
 import { useEditor } from '../context/EditorContext.jsx';
 import { getQualitySizeScale } from '../templates/PaletteCard/paletteCardLayout.js';
+import { getTemplateById } from '../templates/registry.js';
 
 export function useExport() {
   const { state } = useEditor();
   const [isExporting, setIsExporting] = useState(false);
 
+  // Destructure state for cleaner deps
+  const {
+    imageBlobUrl,
+    currentTemplateId,
+    imageDimensions,
+    settings,
+    extractedColors,
+  } = state;
+
   const executeExport = useCallback(async (quality) => {
-    if (!state.imageBlobUrl || !state.currentTemplateId) return;
+    if (!imageBlobUrl || !currentTemplateId) return;
 
     setIsExporting(true);
 
     try {
+      const template = getTemplateById(currentTemplateId);
+
+      // If template has a custom Canvas export function, use it for high-quality rendering
+      if (template?.exportCanvas) {
+        const previewEl = document.querySelector('[data-template-root]');
+        const previewRect = previewEl ? previewEl.getBoundingClientRect() : { width: 0, height: 0 };
+        const canvas = await template.exportCanvas({
+          imageBlobUrl,
+          imageDimensions,
+          settings,
+          extractedColors,
+          quality,
+          previewWidth: previewRect.width,
+          previewHeight: previewRect.height,
+        });
+
+        const format = quality >= 1.0 ? 'image/png' : 'image/jpeg';
+        const ext = format === 'image/png' ? 'png' : 'jpg';
+
+        canvas.toBlob(
+          (blob) => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `FrameOS_${currentTemplateId}_${Date.now()}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            setIsExporting(false);
+          },
+          format,
+          quality
+        );
+
+        return;
+      }
+
+      // Fallback to html2canvas for other templates
       // Get the currently rendered preview element
       const previewEl = document.querySelector('[data-template-root]');
       if (!previewEl) throw new Error('No preview element found');
@@ -90,7 +139,7 @@ export function useExport() {
         scale: renderScale,
         useCORS: true,
         allowTaint: false,
-        backgroundColor: state.settings.bgColor || '#ffffff',
+        backgroundColor: settings.bgColor || '#ffffff',
         width: isScalePreviewExport ? previewWidth : undefined,
         height: isScalePreviewExport ? previewHeight : undefined,
       });
@@ -103,7 +152,7 @@ export function useExport() {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `FrameOS_${state.currentTemplateId}_${Date.now()}.${ext}`;
+          a.download = `FrameOS_${currentTemplateId}_${Date.now()}.${ext}`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -119,7 +168,7 @@ export function useExport() {
       console.error('Export failed:', err);
       setIsExporting(false);
     }
-  }, [state.imageBlobUrl, state.currentTemplateId, state.settings.bgColor]);
+  }, [imageBlobUrl, currentTemplateId, imageDimensions, settings, extractedColors]);
 
   return { executeExport, isExporting };
 }

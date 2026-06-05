@@ -1,0 +1,154 @@
+.cropStage {
+  position: relative;
+  width: 100%;
+  min-height: 132px;
+  border: 3px solid var(--text-dark);
+  border-radius: var(--radius-md);
+  background-color: #000000;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: var(--shadow-soft);
+}
+
+.cropStage:active {
+  cursor: grabbing;
+}
+
+.cropGrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent 33.333%, rgba(255, 255, 255, 0.72) 33.333%, rgba(255, 255, 255, 0.72) calc(33.333% + 1px), transparent calc(33.333% + 1px)),
+    linear-gradient(to right, transparent 66.666%, rgba(255, 255, 255, 0.72) 66.666%, rgba(255, 255, 255, 0.72) calc(66.666% + 1px), transparent calc(66.666% + 1px)),
+    linear-gradient(to bottom, transparent 33.333%, rgba(255, 255, 255, 0.72) 33.333%, rgba(255, 255, 255, 0.72) calc(33.333% + 1px), transparent calc(33.333% + 1px)),
+    linear-gradient(to bottom, transparent 66.666%, rgba(255, 255, 255, 0.72) 66.666%, rgba(255, 255, 255, 0.72) calc(66.666% + 1px), transparent calc(66.666% + 1px));
+}
+
+.cropFocus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 0 2px #000000;
+}
+
+.cropHint {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.cropLabel {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cropActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cropSummary {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 3px solid var(--text-dark);
+  border-radius: var(--radius-md);
+  background: #f4f4f4;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cropDialog {
+  width: min(920px, calc(100vw - 32px));
+  max-width: 920px;
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+}
+
+.cropDialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.cropDialogHeader h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.cropEyebrow {
+  margin: 0 0 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nothing-red);
+}
+
+.cropClose {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--text-dark);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-dark);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--shadow-soft);
+}
+
+.cropRatioRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.cropDialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cropDialog .cropStage {
+  width: min(100%, calc(min(58svh, 560px) * var(--crop-pane-ratio, 1.333)));
+  max-height: min(58svh, 560px);
+  margin-inline: auto;
+  background-color: #111111;
+}
+
+@media (max-width: 767px) {
+  .cropDialog {
+    width: 100%;
+    max-height: 92svh;
+    padding: 18px;
+  }
+
+  .cropDialogHeader h2 {
+    font-size: 22px;
+  }
+
+  .cropDialogActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -14,7 +14,10 @@ export default function CanvasPreview({ template }) {
       {!imageBlobUrl ? (
         <EmptyState />
       ) : (
-        <div className={`${styles.canvasHolder} ${template.fitPreview ? styles.fitPreview : ''}`}>
+        <div
+          className={`${styles.canvasHolder} ${template.fitPreview ? styles.fitPreview : ''}`}
+          data-preview-bounds
+        >
           <div
             className={`${styles.scaledWrapper} ${template.fitPreview ? styles.fitPreviewWrapper : ''}`}
             ref={previewRef}
