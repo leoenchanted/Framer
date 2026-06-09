@@ -1,7 +1,7 @@
 .card {
-  background: var(--surface);
+  background: var(--surface-raised);
   border: var(--border-thick) solid var(--text-dark);
-  border-radius: var(--radius-large);
+  border-radius: 0;
   box-shadow: var(--shadow-hard);
   cursor: pointer;
   overflow: hidden;
@@ -19,11 +19,11 @@
   width: 34px;
   height: 34px;
   border: 3px solid var(--text-dark);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--accent-red);
   color: var(--surface);
   box-shadow: 4px 4px 0 #000000;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 20px;
   font-weight: 700;
   line-height: 1;
@@ -48,11 +48,11 @@
   z-index: 2;
   padding: 5px 8px;
   border: 2px solid var(--text-dark);
-  border-radius: 6px;
-  background: #ffd84d;
+  border-radius: 0;
+  background: var(--accent-yellow);
   color: var(--text-dark);
   box-shadow: 3px 3px 0 #000000;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
 }
@@ -68,14 +68,14 @@
 }
 
 .preview {
-  height: 240px;
-  background-color: #e0e0e0;
+  height: 260px;
+  background-color: var(--paper-muted);
   background-image: repeating-linear-gradient(
-    45deg,
-    #e5e5e5,
-    #e5e5e5 10px,
-    #eeeeee 10px,
-    #eeeeee 20px
+    90deg,
+    rgba(0, 0, 0, 0.10),
+    rgba(0, 0, 0, 0.10) 1px,
+    transparent 1px,
+    transparent 18px
   );
   display: flex;
   align-items: center;
@@ -85,22 +85,24 @@
 }
 
 .mock {
-  width: 80%;
-  height: 80%;
-  border: 1px solid #ccc;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  width: 78%;
+  height: 78%;
+  border: 3px solid var(--text-dark);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 1);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 10px;
-  border-radius: 4px;
+  border-radius: 0;
+  background: var(--surface);
 }
 
 .mockImg {
   width: 100%;
   flex: 1;
-  background: #ccc;
-  border-radius: 4px;
+  background: #c9c0af;
+  border: 2px solid var(--text-dark);
+  border-radius: 0;
 }
 
 .mockMeta {
@@ -108,7 +110,7 @@
   border-top: 1px dashed #999;
   display: flex;
   align-items: center;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8px;
   color: #333;
   overflow: hidden;
@@ -117,25 +119,30 @@
 }
 
 .info {
-  padding: 20px;
+  padding: 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: white;
+  background: var(--surface-raised);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  gap: 14px;
 }
 
 .name {
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: 25px;
   font-weight: 700;
+  line-height: 0.95;
 }
 
 .tag {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   background: var(--text-dark);
   color: var(--surface);
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: 0;
+  white-space: nowrap;
 }
 
 .dialogHeader {
@@ -148,10 +155,10 @@
 
 .dialogTag {
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--text-dark);
   color: var(--surface);
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
 }
@@ -160,7 +167,7 @@
   width: 32px;
   height: 32px;
   border: 3px solid var(--text-dark);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text-dark);
   box-shadow: 3px 3px 0 #000000;
@@ -172,7 +179,8 @@
 
 .dialogTitle {
   margin: 0 0 12px;
-  font-size: 28px;
+  font-family: var(--font-display);
+  font-size: 34px;
   line-height: 1.05;
 }
 
@@ -194,9 +202,25 @@
 .capabilityList li {
   padding: 10px 12px;
   border: 2px solid var(--text-dark);
-  border-radius: 8px;
-  background: #f6f6f6;
+  border-radius: 0;
+  background: var(--surface);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+  .preview {
+    height: 220px;
+    padding: 16px;
+  }
+
+  .info {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .name {
+    font-size: 24px;
+  }
 }

@@ -1,17 +1,17 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 28px;
   width: 100%;
 }
 
 .empty {
   border: var(--border-thick) dashed var(--text-dark);
-  border-radius: var(--radius-large);
+  border-radius: 0;
   padding: 36px;
   background: var(--surface);
   box-shadow: var(--shadow-hard);
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
   text-align: center;
 }
@@ -19,7 +19,7 @@
 @media (max-width: 767px) {
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px;
+    gap: 18px;
   }
 }
 

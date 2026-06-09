@@ -1,17 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@500;700&family=Playfair+Display:wght@600;800&family=Share+Tech+Mono&family=Space+Grotesk:wght@400;500;700&display=swap');
 
 :root {
-  --bg-main: #f4f4f4;
-  --surface: #ffffff;
+  --bg-main: #eee5d6;
+  --surface: #fff9ec;
+  --surface-raised: #fffdf5;
+  --paper-muted: #e4d8c5;
+  --paper-rule: rgba(0, 0, 0, 0.12);
   --text-dark: #000000;
-  --text-muted: #666666;
+  --text-muted: #4f4a42;
   --nothing-red: #ff2a2a;
+  --accent-red: #ff2a2a;
+  --accent-blue: #2458ff;
+  --accent-yellow: #ffd84d;
   --border-thick: 4px;
-  --radius-large: 24px;
-  --radius-md: 14px;
-  --shadow-hard: 8px 8px 0px #000000;
-  --shadow-soft: 4px 4px 0px #000000;
-  --transition-snap: all 0.15s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  --border-medium: 3px;
+  --radius-large: 10px;
+  --radius-md: 4px;
+  --shadow-hard: 10px 10px 0px #000000;
+  --shadow-soft: 5px 5px 0px #000000;
+  --font-display: 'Playfair Display', 'Noto Serif SC', serif;
+  --font-ui: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+  --transition-snap: all 0.14s cubic-bezier(0.18, 0.89, 0.32, 1.28);
 }
 
 * {
@@ -21,10 +31,13 @@
 }
 
 body {
-  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-family: var(--font-ui);
   background-color: var(--bg-main);
-  background-image: radial-gradient(#d0d0d0 1.5px, transparent 1.5px);
-  background-size: 24px 24px;
+  background-image:
+    linear-gradient(90deg, transparent 0, transparent calc(100% - 1px), var(--paper-rule) calc(100% - 1px)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0.45) 1px, transparent 1px, transparent 28px),
+    radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1px);
+  background-size: 72px 72px, 100% 28px, 18px 18px;
   color: var(--text-dark);
   min-height: 100vh;
   overflow-x: hidden;

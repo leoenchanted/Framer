@@ -1,7 +1,8 @@
 .group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
+  padding-top: 2px;
 }
 
 .label {
@@ -9,6 +10,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  font-family: var(--font-mono);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -16,9 +18,10 @@
 
 .label::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   background: var(--nothing-red);
-  border-radius: 50%;
+  border: 2px solid var(--text-dark);
+  border-radius: 0;
   flex-shrink: 0;
 }

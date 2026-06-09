@@ -1,7 +1,7 @@
 .btn {
   padding: 12px 20px;
   border: 3px solid var(--text-dark);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   font-size: 15px;
   font-weight: 700;
   text-transform: uppercase;
@@ -12,13 +12,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--text-dark);
 }
 
 .btn:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #000000;
+  box-shadow: 7px 7px 0px #000000;
 }
 
 .btn:active {
@@ -32,11 +32,12 @@
 }
 
 .dark:hover {
-  background: #222222;
+  background: var(--accent-red);
+  color: #ffffff;
 }
 
 .upload {
-  background: #ffffff;
+  background: var(--surface-raised);
   color: var(--text-dark);
   width: 100%;
   padding: 16px;
@@ -44,7 +45,7 @@
 }
 
 .back {
-  background: none;
+  background: var(--surface);
   border: 2px solid var(--text-dark);
   padding: 6px 12px;
   font-size: 14px;

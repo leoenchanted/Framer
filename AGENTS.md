@@ -2,11 +2,11 @@
 
 ## 项目概述
 
-Neo-Brutalism 风格的摄影边框/水印模板编辑器。用户上传照片后选择模板进行边框编辑，支持色彩提取、自定义文字、机型外壳等，最终以可选画质导出。
+Editorial Neo-Brutalism（杂志编辑感的新粗野主义）风格的摄影边框/水印模板编辑器。用户上传照片后选择模板进行边框编辑，支持色彩提取、自定义文字、机型外壳等，最终以可选画质导出。
 
 - **技术栈**: React 19 + Vite 6 + React Router 7 + html2canvas + PWA
 - **样式方案**: CSS Modules + CSS 自定义属性（无 Tailwind）
-- **设计风格**: Neo-Brutalism — 4px 黑边框、硬阴影 `8px 8px 0px #000`、点阵背景、Space Grotesk 字体、红色强调 `#ff2a2a`
+- **设计风格**: Editorial Neo-Brutalism — 杂志版面感、纸张底色、硬边框、明显投影、打字机小字、工具台式工作区；核心强调色为红色 `#ff2a2a`，可辅助蓝色标记和黄色纸签
 - **开发端口**: `npm run dev` → http://localhost:5173
 - **构建**: `npm run build` → `dist/`
 
@@ -177,8 +177,8 @@ Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SE
 
 ## 响应式断点
 
-- **Desktop** ≥1024px: 两栏 `380px + 1fr`，控制面板 sticky
-- **Tablet** 768-1023px: 两栏 `300px + 1fr`
+- **Desktop** ≥1024px: 两栏 `400px + 1fr`，控制面板 sticky
+- **Tablet** 768-1023px: 两栏 `320px + 1fr`
 - **Mobile** <768px: 一屏内上下编辑台，预览固定在上方，设置面板在下方独立滚动；外层页面不应整体滚动导致预览离开视口
 
 ## PWA
@@ -209,6 +209,8 @@ vite-plugin-pwa           ^0.21
 ## 注意事项
 
 - **Dialog 必须用 Portal**: 控制面板有 `position: sticky` + `overflow: auto`，会截断普通 DOM 流中的弹窗
+- **全站 UI 风格**: 站点 UI 必须保持 Editorial Neo-Brutalism：低圆角或无圆角、4px 黑色硬边框、硬投影、纸张底色、印刷网格/分隔线、serif 大标题和 mono 小字；避免圆润 SaaS 卡片、渐变装饰、玻璃拟态和大面积柔和阴影
+- **UI 间距规范**: 网页端保持杂志版面的大标题和清晰栏目间距；移动端保持紧凑工具台布局，控件要有足够触控高度，文本不得挤出按钮、标签或卡片
 - **模板根元素必须有 `data-template-root`**: 导出依赖此属性定位
 - **html2canvas 限制**: 不支持 `backdrop-filter`、`mix-blend-mode` 等高级 CSS，模板样式需保持简单
 - **registry.js 使用 `import.meta.glob`**: Vite 静态分析，动态模板字符串 import 不生效
@@ -218,7 +220,7 @@ vite-plugin-pwa           ^0.21
 - **图片尺寸读取**: 使用 `getImageDimensionsFromUrl(blobUrl)` 通过 object URL 解码，不要再用 `FileReader.readAsDataURL` 整张转 base64，避免手机大图内存压力
 - **上传失败提示**: 手机 HEIC/HEIF 或浏览器不可解码图片要显示明确错误提示，并建议导出 JPG/PNG；不能静默无反应
 - **移动端上传体验**: 手机布局中预览固定在上、设置面板在下方独立滚动；上传成功后不要把外层页面滚走，预览应保持可见
-- **EXIF 解析**: `src/utils/exifReader.js` 直接 import `exif-js`，不要依赖全局 CDN 注入
+- **EXIF 解析**: `src/utils/exifReader.js` 直接 import `exif-js`，不要依赖全局 CDN 注入；无 EXIF 时返回空字符串，不要自动添加 `SHOT ON FRAME.OS` 等品牌文案
 - **模板可接收图片上下文**: `CanvasPreview` 会向模板传入 `imageDimensions` 和 `extractedColors`，用于自动横竖屏和主色渲染；旧模板可忽略这些 prop
 - **新模板移动端预览规范**: 新增模板必须适配 `config.fitPreview` 的预览容器，移动端要按当前预览框实际宽高等比缩小，保证完整成片始终可见；不要用 `window.innerHeight` / viewport 估算模板尺寸导致内容超出上方预览框
 - **新模板尺寸计算**: 若模板需要动态计算预览尺寸，应读取实际预览容器尺寸（例如通过根节点父级或 `ResizeObserver`），用 `min(containerWidth, containerHeight * aspectRatio)` 之类的方式计算宽度；导出尺寸仍通过 `data-export-base-width` / `data-export-base-height` 或模板自己的导出逻辑控制

@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.58);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,9 +10,9 @@
 }
 
 .dialog {
-  background: var(--surface);
+  background: var(--surface-raised);
   border: var(--border-thick) solid var(--text-dark);
-  border-radius: var(--radius-large);
+  border-radius: 0;
   box-shadow: var(--shadow-hard);
   padding: 32px;
   max-width: 420px;
@@ -28,7 +28,7 @@
 @media (max-width: 767px) {
   .dialog {
     align-self: flex-end;
-    border-radius: var(--radius-large) var(--radius-large) 0 0;
+    border-radius: 0;
     max-width: 100%;
     padding: 24px;
   }

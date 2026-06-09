@@ -7,10 +7,10 @@
 .slider {
   -webkit-appearance: none;
   flex: 1;
-  height: 8px;
-  background: #e0e0e0;
+  height: 10px;
+  background: var(--paper-muted);
   border: 2px solid var(--text-dark);
-  border-radius: 4px;
+  border-radius: 0;
   outline: none;
 }
 
@@ -18,9 +18,9 @@
   -webkit-appearance: none;
   width: 22px;
   height: 22px;
-  background: var(--surface);
+  background: var(--accent-yellow);
   border: 3px solid var(--text-dark);
-  border-radius: 50%;
+  border-radius: 0;
   cursor: pointer;
   transition: var(--transition-snap);
 }
@@ -31,7 +31,7 @@
 }
 
 .value {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
   min-width: 40px;

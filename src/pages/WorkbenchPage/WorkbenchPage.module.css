@@ -1,10 +1,11 @@
 .layout {
   display: grid;
-  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-columns: 400px minmax(0, 1fr);
   grid-template-areas: 'controls preview';
-  gap: 40px;
+  gap: 34px;
   width: 100%;
   align-items: start;
+  position: relative;
 }
 
 .controlsPane {
@@ -18,7 +19,7 @@
 }
 
 .notFound {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 24px;
   font-weight: 700;
   text-align: center;
@@ -28,7 +29,7 @@
 
 @media (max-width: 1023px) {
   .layout {
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 320px minmax(0, 1fr);
     gap: 24px;
   }
 }
@@ -36,11 +37,11 @@
 @media (max-width: 767px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(240px, 42svh, 360px) minmax(0, 1fr);
+    grid-template-rows: clamp(230px, 42svh, 350px) minmax(0, 1fr);
     grid-template-areas:
       'preview'
       'controls';
-    gap: 18px;
+    gap: 14px;
     align-items: stretch;
     height: var(--workbench-mobile-height, calc(100svh - 114px));
     min-height: 0;

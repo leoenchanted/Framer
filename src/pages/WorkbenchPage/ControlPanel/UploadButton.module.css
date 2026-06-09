@@ -2,7 +2,7 @@
   width: 100%;
   padding: 16px;
   border: 3px solid var(--text-dark);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   font-family: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -14,12 +14,12 @@
   justify-content: center;
   align-items: center;
   gap: 10px;
-  background: #ffffff;
+  background: var(--surface-raised);
   color: var(--text-dark);
 }
 
 .trigger:hover {
-  background: #f0f0f0;
+  background: var(--accent-yellow);
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0px #000;
 }
@@ -39,16 +39,16 @@
   margin-top: -8px;
   padding: 10px 12px;
   border: 2px solid var(--text-dark);
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 3px 3px 0 #000000;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.35;
 }
 
 .status {
-  background: #fff8cf;
+  background: var(--accent-yellow);
   color: var(--text-dark);
 }
 

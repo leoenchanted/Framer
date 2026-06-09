@@ -28,7 +28,7 @@ export function readExif(file) {
       const parts = [make, model, focal, fstop, exposure, iso].filter(
         (p) => p.trim() !== ''
       );
-      resolve(parts.join('  |  ') || 'SHOT ON FRAME.OS // DIGITAL ARCHIVE');
+      resolve(parts.join('  |  '));
     });
   });
 }
