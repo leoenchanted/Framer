@@ -2,9 +2,9 @@
   display: grid;
   width: min(100%, 980px);
   aspect-ratio: var(--palette-aspect-ratio, 4 / 3);
-  background: var(--surface-raised);
+  background: #ffffff;
   border: var(--palette-frame-border-width, 4px) solid var(--palette-frame-border-color, #000000);
-  box-shadow: 10px 10px 0 #000000;
+  box-shadow: 8px 8px 0 #000000;
   overflow: hidden;
 }
 
@@ -53,8 +53,6 @@
   padding: var(--palette-panel-padding, 42px);
   border-left: var(--palette-divider-width, 4px) solid var(--palette-divider-color, #000000);
   overflow: hidden;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 26px);
-  background-size: 100% 26px;
 }
 
 .layoutleft .colorPane,

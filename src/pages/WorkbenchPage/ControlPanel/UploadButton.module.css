@@ -1,7 +1,7 @@
 .trigger {
   width: 100%;
   padding: 16px;
-  border: 3px solid var(--text-dark);
+  border: 2px solid var(--text-dark);
   border-radius: 0;
   font-family: inherit;
   font-size: 16px;
@@ -20,13 +20,13 @@
 
 .trigger:hover {
   background: var(--accent-yellow);
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #000;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
 }
 
 .trigger:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0px 0px 0px #000;
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .trigger input[type='file'] {
@@ -38,9 +38,9 @@
   width: 100%;
   margin-top: -8px;
   padding: 10px 12px;
-  border: 2px solid var(--text-dark);
+  border: 1px solid var(--text-dark);
   border-radius: 0;
-  box-shadow: 3px 3px 0 #000000;
+  box-shadow: var(--shadow-line);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;

@@ -1,6 +1,6 @@
 .box {
   background: var(--surface);
-  border: 2px dashed var(--text-dark);
+  border: 1px dashed var(--text-dark);
   border-radius: 0;
   padding: 12px;
   display: flex;
@@ -18,7 +18,7 @@
   width: 28px;
   height: 28px;
   border-radius: 0;
-  border: 2px solid var(--text-dark);
+  border: 1px solid var(--text-dark);
   cursor: pointer;
   transition: var(--transition-snap);
 }

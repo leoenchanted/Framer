@@ -1,6 +1,6 @@
 .btn {
   padding: 12px 20px;
-  border: 3px solid var(--text-dark);
+  border: 2px solid var(--text-dark);
   border-radius: 0;
   font-size: 15px;
   font-weight: 700;
@@ -18,12 +18,12 @@
 
 .btn:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0px #000000;
+  box-shadow: var(--shadow-soft);
 }
 
 .btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0px 0px 0px #000;
+  transform: translate(1px, 1px);
+  box-shadow: none;
 }
 
 .dark {
@@ -46,7 +46,7 @@
 
 .back {
   background: var(--surface);
-  border: 2px solid var(--text-dark);
+  border: 1px solid var(--text-dark);
   padding: 6px 12px;
   font-size: 14px;
   box-shadow: none;

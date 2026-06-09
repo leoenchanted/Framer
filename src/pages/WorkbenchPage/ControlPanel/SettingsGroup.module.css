@@ -21,7 +21,7 @@
   width: 8px;
   height: 8px;
   background: var(--nothing-red);
-  border: 2px solid var(--text-dark);
+  border: 1px solid var(--text-dark);
   border-radius: 0;
   flex-shrink: 0;
 }

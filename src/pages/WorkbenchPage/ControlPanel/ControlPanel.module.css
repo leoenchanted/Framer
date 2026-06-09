@@ -21,12 +21,12 @@
 
 .panel::-webkit-scrollbar-track {
   background: var(--paper-muted);
-  border-left: 3px solid var(--text-dark);
+  border-left: 1px solid var(--text-dark);
 }
 
 .panel::-webkit-scrollbar-thumb {
   background: var(--nothing-red);
-  border: 3px solid var(--text-dark);
+  border: 2px solid var(--text-dark);
   border-radius: 0;
 }
 
@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 3px solid var(--text-dark);
+  border-bottom: 1px solid var(--text-dark);
   padding-bottom: 15px;
 }
 
@@ -47,15 +47,15 @@
   font-weight: 700;
   text-transform: uppercase;
   background: var(--accent-yellow);
-  border: 2px solid var(--text-dark);
+  border: 1px solid var(--text-dark);
   padding: 4px 8px 3px;
   border-radius: 0;
-  box-shadow: 3px 3px 0 #000000;
+  box-shadow: var(--shadow-line);
 }
 
 .resetBtn {
   background: var(--surface);
-  border: 3px solid var(--nothing-red);
+  border: 2px solid var(--nothing-red);
   color: var(--text-dark);
   padding: 10px 14px;
   border-radius: 0;

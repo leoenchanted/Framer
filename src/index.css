@@ -12,12 +12,13 @@
   --accent-red: #ff2a2a;
   --accent-blue: #2458ff;
   --accent-yellow: #ffd84d;
-  --border-thick: 4px;
-  --border-medium: 3px;
+  --border-thick: 2px;
+  --border-medium: 2px;
   --radius-large: 10px;
   --radius-md: 4px;
-  --shadow-hard: 10px 10px 0px #000000;
-  --shadow-soft: 5px 5px 0px #000000;
+  --shadow-hard: 0 18px 34px rgba(0, 0, 0, 0.18);
+  --shadow-soft: 0 8px 18px rgba(0, 0, 0, 0.14);
+  --shadow-line: 0 1px 0 rgba(0, 0, 0, 0.22);
   --font-display: 'Playfair Display', 'Noto Serif SC', serif;
   --font-ui: 'Space Grotesk', 'Noto Sans SC', sans-serif;
   --font-mono: 'Share Tech Mono', 'Courier New', monospace;

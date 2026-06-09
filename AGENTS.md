@@ -6,7 +6,7 @@ Editorial Neo-Brutalism（杂志编辑感的新粗野主义）风格的摄影边
 
 - **技术栈**: React 19 + Vite 6 + React Router 7 + html2canvas + PWA
 - **样式方案**: CSS Modules + CSS 自定义属性（无 Tailwind）
-- **设计风格**: Editorial Neo-Brutalism — 杂志版面感、纸张底色、硬边框、明显投影、打字机小字、工具台式工作区；核心强调色为红色 `#ff2a2a`，可辅助蓝色标记和黄色纸签
+- **设计风格**: Editorial Neo-Brutalism — 杂志版面感、纸张底色、细硬边框、轻量纸张阴影、打字机小字、工具台式工作区；核心强调色为红色 `#ff2a2a`，可辅助蓝色标记和黄色纸签
 - **开发端口**: `npm run dev` → http://localhost:5173
 - **构建**: `npm run build` → `dist/`
 
@@ -209,7 +209,7 @@ vite-plugin-pwa           ^0.21
 ## 注意事项
 
 - **Dialog 必须用 Portal**: 控制面板有 `position: sticky` + `overflow: auto`，会截断普通 DOM 流中的弹窗
-- **全站 UI 风格**: 站点 UI 必须保持 Editorial Neo-Brutalism：低圆角或无圆角、4px 黑色硬边框、硬投影、纸张底色、印刷网格/分隔线、serif 大标题和 mono 小字；避免圆润 SaaS 卡片、渐变装饰、玻璃拟态和大面积柔和阴影
+- **全站 UI 风格**: 站点 UI 必须保持 Editorial Neo-Brutalism：低圆角或无圆角、细黑色硬边框、轻量纸张阴影、纸张底色、印刷网格/分隔线、serif 大标题和 mono 小字；避免黑色实体 offset 阴影、圆润 SaaS 卡片、渐变装饰、玻璃拟态和大面积柔和阴影
 - **UI 间距规范**: 网页端保持杂志版面的大标题和清晰栏目间距；移动端保持紧凑工具台布局，控件要有足够触控高度，文本不得挤出按钮、标签或卡片
 - **模板根元素必须有 `data-template-root`**: 导出依赖此属性定位
 - **html2canvas 限制**: 不支持 `backdrop-filter`、`mix-blend-mode` 等高级 CSS，模板样式需保持简单

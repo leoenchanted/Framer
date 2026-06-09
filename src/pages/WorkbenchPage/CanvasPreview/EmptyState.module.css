@@ -10,7 +10,7 @@
   max-width: 320px;
   padding: 22px;
   background: var(--surface);
-  border: 3px solid var(--text-dark);
+  border: 2px solid var(--text-dark);
   box-shadow: var(--shadow-soft);
 }
 
