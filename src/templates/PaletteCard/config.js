@@ -47,6 +47,7 @@ const config = {
   hiddenBaseControls: ['padding', 'bgColor', 'textColor', 'textContent', 'fontSize'],
   colorPaletteSetting: 'paletteColor',
   fitPreview: true,
+  exportStrategy: 'canvas',
 };
 
 export default config;

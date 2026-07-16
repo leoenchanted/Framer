@@ -1,0 +1,44 @@
+.optionRow,
+.segmentedRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.segmentedRow > button {
+  flex: 1 1 72px;
+}
+
+.colorControl {
+  margin-top: 12px;
+}
+
+.outputSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 4px;
+  padding: 12px;
+  border: 2px solid var(--text-dark);
+  background: #f4f1e9;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+}
+
+.outputSummary strong {
+  font-size: 13px;
+  text-align: right;
+}
+
+@media (max-width: 767px) {
+  .optionRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .optionRow > button,
+  .segmentedRow > button {
+    min-width: 0;
+  }
+}

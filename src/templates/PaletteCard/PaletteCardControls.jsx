@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import SettingsGroup from '../../pages/WorkbenchPage/ControlPanel/SettingsGroup.jsx';
 import Button from '../../components/ui/Button.jsx';
 import ColorPicker from '../../components/ui/ColorPicker.jsx';
-import Dialog from '../../components/ui/Dialog.jsx';
 import Input from '../../components/ui/Input.jsx';
 import RangeSlider from '../../components/ui/RangeSlider.jsx';
+import CropDialog from '../../features/crop/CropDialog.jsx';
 import { getReadableTextColor } from '../../utils/colorContrast.js';
 import { getPaletteCardLayout } from './paletteCardLayout.js';
 import styles from './PaletteCardControls.module.css';
@@ -43,146 +43,8 @@ function isFlowReversed(photoPosition = 'auto') {
   return photoPosition === 'right' || photoPosition === 'bottom';
 }
 
-function clampPercent(value) {
-  return Math.min(100, Math.max(0, Math.round(value)));
-}
-
 function getPhotoPaneRatio(layout) {
   return layout.isVerticalLayout ? layout.actualRatio * 2 : layout.actualRatio / 2;
-}
-
-function getCropStageStyle({ imageSrc, imageDimensions, paneRatio, cropX, cropY, cropZoom }) {
-  if (!imageSrc) {
-    return {
-      '--crop-pane-ratio': paneRatio,
-      aspectRatio: `${paneRatio}`,
-    };
-  }
-
-  if (!imageDimensions?.width || !imageDimensions?.height) {
-    return {
-      '--crop-pane-ratio': paneRatio,
-      aspectRatio: `${paneRatio}`,
-      backgroundImage: `url("${imageSrc}")`,
-      backgroundPosition: 'center center',
-      backgroundSize: 'cover',
-    };
-  }
-
-  const imageRatio = imageDimensions.width / imageDimensions.height;
-  const zoom = Math.max(1, Number(cropZoom) || 1);
-  const backgroundSize =
-    imageRatio > paneRatio
-      ? `auto ${Math.round(zoom * 10000) / 100}%`
-      : `${Math.round(zoom * 10000) / 100}% auto`;
-
-  return {
-    '--crop-pane-ratio': paneRatio,
-    aspectRatio: `${paneRatio}`,
-    backgroundImage: `url("${imageSrc}")`,
-    backgroundPosition: `${cropX}% ${cropY}%`,
-    backgroundSize,
-  };
-}
-
-function getDraggedImagePosition({ event, rect, dragState }) {
-  const imageMoveX = ((event.clientX - dragState.startX) / rect.width) * 100;
-  const imageMoveY = ((event.clientY - dragState.startY) / rect.height) * 100;
-
-  return {
-    cropX: clampPercent(dragState.cropX - imageMoveX),
-    cropY: clampPercent(dragState.cropY - imageMoveY),
-  };
-}
-
-function CropSelector({
-  imageSrc,
-  imageDimensions,
-  layout,
-  cropX,
-  cropY,
-  cropZoom,
-  onCropChange,
-  onReset,
-}) {
-  const stageRef = useRef(null);
-  const dragRef = useRef(null);
-  const paneRatio = getPhotoPaneRatio(layout);
-
-  function updateFromPointer(event, dragState) {
-    const rect = stageRef.current?.getBoundingClientRect();
-    if (!rect?.width || !rect?.height) return;
-
-    onCropChange(getDraggedImagePosition({ event, rect, dragState }));
-  }
-
-  function handlePointerDown(event) {
-    event.preventDefault();
-    dragRef.current = {
-      startX: event.clientX,
-      startY: event.clientY,
-      cropX,
-      cropY,
-    };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  }
-
-  function handlePointerMove(event) {
-    if (!event.currentTarget.hasPointerCapture?.(event.pointerId)) return;
-    if (!dragRef.current) return;
-    updateFromPointer(event, dragRef.current);
-  }
-
-  function handlePointerUp(event) {
-    dragRef.current = null;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
-  }
-
-  return (
-    <>
-      <div
-        ref={stageRef}
-        className={styles.cropStage}
-        style={getCropStageStyle({
-          imageSrc,
-          imageDimensions,
-          paneRatio,
-          cropX,
-          cropY,
-          cropZoom,
-        })}
-        role="slider"
-        aria-label="照片裁切取景区域"
-        aria-valuetext={`${cropX} ${cropY}`}
-        tabIndex={0}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-      >
-        <div className={styles.cropGrid} />
-        <div className={styles.cropFocus} />
-      </div>
-      <p className={styles.cropHint}>在取景框里拖动照片位置；下方缩放控制裁切范围。</p>
-      <div className={styles.cropLabel}>ZOOM</div>
-      <RangeSlider
-        value={cropZoom}
-        min={1}
-        max={3}
-        step={0.01}
-        onChange={(v) => onCropChange({ cropZoom: v })}
-      />
-      <div className={styles.cropActions}>
-        <Button
-          variant="default"
-          className="small"
-          onClick={onReset}
-        >
-          居中
-        </Button>
-      </div>
-    </>
-  );
 }
 
 export default function PaletteCardControls({
@@ -217,20 +79,12 @@ export default function PaletteCardControls({
   const cropY = settings.cropY ?? 50;
   const cropZoom = settings.cropZoom ?? 1;
   const [cropDialogOpen, setCropDialogOpen] = useState(false);
-  const [cropDraft, setCropDraft] = useState({
+  const [cropDialogValue, setCropDialogValue] = useState({
     aspectPreset: isAutoAspect ? '4:3' : settings.aspectPreset || '4:3',
     cropX,
     cropY,
     cropZoom,
-  });
-
-  const draftLayout = getPaletteCardLayout({
-    imageDimensions,
-    aspectPreset: cropDraft.aspectPreset,
-    photoPosition: settings.photoPosition || 'auto',
-    showFrameBorder: settings.showFrameBorder !== false,
-    frameBorderWidth: settings.frameBorderWidth ?? 4,
-    showDivider: settings.showDivider !== false,
+    layoutDirection: flowMode,
   });
 
   function updatePaletteColor(color) {
@@ -253,11 +107,12 @@ export default function PaletteCardControls({
   }
 
   function openCropDialog(nextAspect = isAutoAspect ? '4:3' : settings.aspectPreset || '4:3') {
-    setCropDraft({
+    setCropDialogValue({
       aspectPreset: nextAspect,
       cropX: nextAspect === settings.aspectPreset ? cropX : 50,
       cropY: nextAspect === settings.aspectPreset ? cropY : 50,
       cropZoom: nextAspect === settings.aspectPreset ? cropZoom : 1,
+      layoutDirection: flowMode,
     });
     setCropDialogOpen(true);
   }
@@ -271,24 +126,25 @@ export default function PaletteCardControls({
     openCropDialog(value);
   }
 
-  function updateCropDraft(nextValues) {
-    setCropDraft((current) => ({ ...current, ...nextValues }));
+  function getCropPaneRatio(draft) {
+    const draftLayout = getPaletteCardLayout({
+      imageDimensions,
+      aspectPreset: draft.aspectPreset,
+      photoPosition: getFlowPosition(draft.layoutDirection, flowReversed),
+      showFrameBorder: settings.showFrameBorder !== false,
+      frameBorderWidth: settings.frameBorderWidth ?? 4,
+      showDivider: settings.showDivider !== false,
+    });
+
+    return getPhotoPaneRatio(draftLayout);
   }
 
-  function resetCropDraft() {
-    setCropDraft((current) => ({
-      ...current,
-      cropX: 50,
-      cropY: 50,
-      cropZoom: 1,
-    }));
-  }
-
-  function confirmCrop() {
-    onSettingChange('aspectPreset', cropDraft.aspectPreset);
-    onSettingChange('cropX', cropDraft.cropX);
-    onSettingChange('cropY', cropDraft.cropY);
-    onSettingChange('cropZoom', cropDraft.cropZoom);
+  function confirmCrop(nextCrop) {
+    onSettingChange('aspectPreset', nextCrop.aspectPreset);
+    onSettingChange('cropX', nextCrop.cropX);
+    onSettingChange('cropY', nextCrop.cropY);
+    onSettingChange('cropZoom', nextCrop.cropZoom);
+    onSettingChange('photoPosition', getFlowPosition(nextCrop.layoutDirection, flowReversed));
     setCropDialogOpen(false);
   }
 
@@ -404,70 +260,16 @@ export default function PaletteCardControls({
         </SettingsGroup>
       )}
 
-      <Dialog
+      <CropDialog
         open={cropDialogOpen}
         onClose={() => setCropDialogOpen(false)}
-        className={styles.cropDialog}
-      >
-        <div className={styles.cropDialogHeader}>
-          <div>
-            <p className={styles.cropEyebrow}>CROP FRAME</p>
-            <h2>照片裁切</h2>
-          </div>
-          <button
-            className={styles.cropClose}
-            type="button"
-            onClick={() => setCropDialogOpen(false)}
-            aria-label="关闭裁切窗口"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className={styles.cropRatioRow}>
-          {aspectOptions.filter((option) => option.value !== 'auto').map((option) => (
-            <Button
-              key={option.value}
-              variant={cropDraft.aspectPreset === option.value ? 'dark' : 'default'}
-              className="small"
-              onClick={() => updateCropDraft({
-                aspectPreset: option.value,
-                cropX: 50,
-                cropY: 50,
-                cropZoom: 1,
-              })}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
-
-        <CropSelector
-          imageSrc={imageSrc}
-          imageDimensions={imageDimensions}
-          layout={draftLayout}
-          cropX={cropDraft.cropX}
-          cropY={cropDraft.cropY}
-          cropZoom={cropDraft.cropZoom}
-          onCropChange={updateCropDraft}
-          onReset={resetCropDraft}
-        />
-
-        <div className={styles.cropDialogActions}>
-          <Button
-            variant="default"
-            onClick={() => setCropDialogOpen(false)}
-          >
-            取消
-          </Button>
-          <Button
-            variant="dark"
-            onClick={confirmCrop}
-          >
-            应用裁切
-          </Button>
-        </div>
-      </Dialog>
+        onApply={confirmCrop}
+        imageSrc={imageSrc}
+        imageDimensions={imageDimensions}
+        aspectOptions={aspectOptions}
+        value={cropDialogValue}
+        getPaneRatio={getCropPaneRatio}
+      />
 
       <SettingsGroup label={`标题字号 (Title Size ${titleFontSizePx}px)`}>
         <RangeSlider

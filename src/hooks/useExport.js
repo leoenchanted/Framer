@@ -61,6 +61,10 @@ export function useExport() {
         return;
       }
 
+      if (template?.exportStrategy === 'canvas') {
+        throw new Error(`Template "${currentTemplateId}" declares Canvas export but has no export.js implementation`);
+      }
+
       // Fallback to html2canvas for other templates
       // Get the currently rendered preview element
       const previewEl = document.querySelector('[data-template-root]');

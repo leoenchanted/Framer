@@ -1,5 +1,19 @@
 # FRAME.OS — 水印边框模板网站
 
+## 目录
+
+1. [项目概述](#项目概述)
+2. [项目结构](#项目结构)
+3. [路由](#路由)
+4. [模板系统](#模板系统)
+5. [状态管理](#状态管理-editorcontext)
+6. [核心能力](#核心能力)
+7. [导出流程](#导出流程-useexportjs)
+8. [响应式断点](#响应式断点)
+9. [项目通用规则](#项目通用规则)
+10. [PaletteCard 模板规则](#palettecard-模板规则)
+11. [SocialCanvas 模板规则](#socialcanvas-模板规则)
+
 ## 项目概述
 
 Editorial Neo-Brutalism（杂志编辑感的新粗野主义）风格的摄影边框/水印模板编辑器。用户上传照片后选择模板进行边框编辑，支持色彩提取、自定义文字、机型外壳等，最终以可选画质导出。
@@ -19,7 +33,7 @@ src/
 ├── index.css                       # CSS 变量 (:root) + 全局样式 + 字体导入
 │
 ├── context/EditorContext.jsx        # 全局状态 (useReducer)
-├── hooks/useExport.js              # html2canvas 导出逻辑
+├── hooks/useExport.js              # Canvas 专属导出 + html2canvas 旧模板兜底
 ├── utils/
 │   ├── exifReader.js               # EXIF 解析 (exif-js Promise 封装)
 │   ├── colorExtractor.js           # K-means 色彩提取 (Canvas 2D)
@@ -31,6 +45,9 @@ src/
 │   ├── ColorPicker.jsx + .module.css
 │   ├── Dialog.jsx + .module.css     # 使用 createPortal 挂到 body
 │   └── RangeSlider.jsx + .module.css
+│
+├── features/
+│   └── crop/                       # 通用裁切能力: CropDialog + 标准裁切字段
 │
 ├── pages/
 │   ├── MarketPage/                 # 首页 — 模板市场卡片网格
@@ -60,6 +77,7 @@ src/
     ├── StreetLeica/                # 德味硬核参数 (红点+分割线)
     ├── SplitColor/                 # 色彩分离 (上色块+下图片)
     ├── PaletteCard/                # 主色吸取卡片 (自动 4:3 / 3:4)
+    ├── SocialCanvas/               # 社媒比例画布 (完整原图 + 纯色留白)
     └── DeviceFrame/                # 机型外壳 (手机/笔记本)
 ```
 
@@ -75,14 +93,15 @@ EditorProvider 包裹在 Router 外层，但模板之间是独立工作流；进
 
 ## 模板系统
 
-### 每个模板文件夹包含 4 个文件：
+### 每个模板文件夹至少包含 4 个文件：
 
 ```
 templates/NewTemplate/
 ├── config.js              # 元数据和默认设置
 ├── NewTemplate.jsx        # React 组件 (forwardRef, data-template-root)
 ├── NewTemplate.module.css # 样式
-└── NewTemplateControls.jsx # 特有控制面板 (可选, 无特有设置时返回 null)
+├── NewTemplateControls.jsx # 特有控制面板 (可选, 无特有设置时返回 null)
+└── export.js              # Canvas 专属导出 (新模板必须提供)
 ```
 
 ### config.js 格式：
@@ -112,10 +131,14 @@ export default {
     // aspectPreset, photoPosition, fontPreset, titleFontSizePx,
     // autoFitText, showFrameBorder, frameBorderWidth,
     // frameBorderColor, showDivider, cropX, cropY, cropZoom
+    // SocialCanvas 专属: aspectPreset, canvasColor, imageScale,
+    // imageAlignX, imageAlignY, imageRadiusPx,
+    // imageBorderWidthPx, imageBorderColor
   },
   hiddenBaseControls: ['padding'], // 可选: 隐藏无意义通用控件
   colorPaletteSetting: 'bgColor',  // 可选: 智能色板点击写入的 setting key
   fitPreview: true,                // 可选: 预览区完整显示模板，不出现滚动条
+  exportStrategy: 'canvas',        // 新模板必须走 Canvas 专属导出
 };
 ```
 
@@ -137,14 +160,15 @@ const MyTemplate = forwardRef(function MyTemplate({ imageSrc, settings }, ref) {
 1. 必须 `forwardRef` — ref 传给根 div
 2. 根 div 必须有 `data-template-root` 属性 — 导出时用此定位 DOM
 3. 通过 `settings.xxx` 获取用户调整的参数
-4. 纯 HTML/CSS 渲染，不用 Canvas API — html2canvas 通过捕获 DOM 导出图片
-5. 组件会被渲染两次：预览区 (CSS 缩放) + 导出时离屏克隆 (原生分辨率)
+4. 预览组件保持纯 HTML/CSS 渲染，Canvas 绘制逻辑必须放在同目录 `export.js` 或其引用的导出模块里
+5. 新模板必须提供 Canvas 专属导出，`html2canvas` 仅作为旧模板兜底路径，不作为新模板验收标准
 
 ### 添加新模板步骤：
 
 1. 创建 `src/templates/NewName/` 文件夹
-2. 写 4 个文件 (config.js + 组件 + CSS + Controls)
+2. 写模板文件 (config.js + 组件 + CSS + Controls + export.js)
 3. `registry.js` 自动发现，无需手动注册
+4. 若模板有裁切需求，复用 `src/features/crop/CropDialog.jsx`，不要在模板控件内重写拖拽和缩放逻辑
 
 ## 状态管理 (EditorContext)
 
@@ -167,13 +191,24 @@ Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SE
 
 `SELECT_TEMPLATE` 会重置 `imageBlob` / `imageBlobUrl` / `imageDimensions` / `extractedColors` / `exportQuality`，保证每个模板都需要重新上传照片，避免跨模板串图和串主色。
 
+## 核心能力
+
+### 裁切能力
+
+- 通用裁切入口在 `src/features/crop/CropDialog.jsx`，样式在 `src/features/crop/CropDialog.module.css`。
+- 裁切组件输出标准字段：`aspectPreset` / `cropX` / `cropY` / `cropZoom` / `layoutDirection`。
+- `cropX` / `cropY` 是 0-100 的取景位置百分比，`cropZoom` 是 1-3 的额外放大倍数，`layoutDirection` 使用 `horizontal` / `vertical`。
+- 模板只负责把自己的取景框比例计算函数传给 `CropDialog`，例如 PaletteCard 通过 `getPaletteCardLayout()` 计算照片面板比例。
+- 后续模板需要裁切时必须复用 `CropDialog`，不要在 `TemplateControls.jsx` 内重写弹窗、拖拽、缩放或确认逻辑。
+
 ## 导出流程 (useExport.js)
 
 1. 用户点"导出" → ExportDialog 弹窗（Portal 到 body，z-index: 10000）
 2. 选择画质：原始(1.0 PNG) / 高清(0.9 JPEG) / 标准(0.75 JPEG)
-3. 查找 `[data-template-root]` DOM 元素 → cloneNode 到离屏位置
-4. 重置图片 max-width/max-height 让图片恢复到原生尺寸
-5. html2canvas 捕获 clone → canvas.toBlob → 触发下载
+3. `useExport.js` 优先调用当前模板的 `exportCanvas()`，由模板按原图像素、布局数学和质量档位直接绘制 Canvas
+4. `registry.js` 会读取模板同目录 `export.js` 并暴露为 `template.exportCanvas`
+5. 如果模板声明 `exportStrategy: 'canvas'` 却没有提供 `export.js`，导出应直接失败并暴露错误，不能静默退回低质量路径
+6. `html2canvas` 只保留为旧模板兜底路径；新模板验收必须看 Canvas 导出是否与预览一致
 
 ## 响应式断点
 
@@ -208,11 +243,15 @@ vite-plugin-pwa           ^0.21
 
 ## 注意事项
 
+### 项目通用规则
+
 - **Dialog 必须用 Portal**: 控制面板有 `position: sticky` + `overflow: auto`，会截断普通 DOM 流中的弹窗
 - **全站 UI 风格**: 站点 UI 必须保持 Editorial Neo-Brutalism：低圆角或无圆角、细黑色硬边框、轻量纸张阴影、纸张底色、印刷网格/分隔线、serif 大标题和 mono 小字；避免黑色实体 offset 阴影、圆润 SaaS 卡片、渐变装饰、玻璃拟态和大面积柔和阴影
 - **UI 间距规范**: 网页端保持杂志版面的大标题和清晰栏目间距；移动端保持紧凑工具台布局，控件要有足够触控高度，文本不得挤出按钮、标签或卡片
 - **模板根元素必须有 `data-template-root`**: 导出依赖此属性定位
 - **html2canvas 限制**: 不支持 `backdrop-filter`、`mix-blend-mode` 等高级 CSS，模板样式需保持简单
+- **新模板 Canvas 导出**: 后续新增或正式发布的模板必须提供同目录 `export.js`，并在 `config.js` 中声明 `exportStrategy: 'canvas'`；Canvas 导出要和 DOM 预览使用同一套布局、裁切和文字换行数学
+- **通用裁切能力**: 所有模板裁切需求都应复用 `src/features/crop/CropDialog.jsx`，标准字段为 `aspectPreset` / `cropX` / `cropY` / `cropZoom` / `layoutDirection`
 - **registry.js 使用 `import.meta.glob`**: Vite 静态分析，动态模板字符串 import 不生效
 - **色彩提取为纯 JS 实现**: 未使用 color-thief 包，避免 Node Canvas 依赖问题
 - **Blob URL 生命周期**: 图片上传生成的 `imageBlobUrl` 由 `EditorProvider` 在 URL 变更或卸载时统一 revoke
@@ -225,18 +264,31 @@ vite-plugin-pwa           ^0.21
 - **新模板移动端预览规范**: 新增模板必须适配 `config.fitPreview` 的预览容器，移动端要按当前预览框实际宽高等比缩小，保证完整成片始终可见；不要用 `window.innerHeight` / viewport 估算模板尺寸导致内容超出上方预览框
 - **新模板尺寸计算**: 若模板需要动态计算预览尺寸，应读取实际预览容器尺寸（例如通过根节点父级或 `ResizeObserver`），用 `min(containerWidth, containerHeight * aspectRatio)` 之类的方式计算宽度；导出尺寸仍通过 `data-export-base-width` / `data-export-base-height` 或模板自己的导出逻辑控制
 - **模板可隐藏通用控件**: `config.hiddenBaseControls` 支持隐藏 `padding` / `bgColor` / `textColor` / `textContent` / `fontSize`，用于保持模板独立控制面板
-- **模板市场发布状态**: `config.visibility` 控制市场展示位置，`public` 只显示在 `/`，`hidden` 只显示在 `/hide`；当前正式市场只保留 PaletteCard
+- **模板市场发布状态**: `config.visibility` 控制市场展示位置，`public` 只显示在 `/`，`hidden` 只显示在 `/hide`；当前正式市场包含 PaletteCard 和 SocialCanvas
 - **模板说明弹窗**: `config.description` 和 `config.capabilities` 会显示在模板卡片右上角感叹号弹窗中；点击感叹号不能触发模板跳转
 - **隐藏市场返回路径**: 从 `/hide` 进入模板编辑器会把返回路径写入 route state，控制面板返回按钮应回到 `/hide`
 - **智能色板目标字段**: `config.colorPaletteSetting` 指定提取色板点击后写入的 setting key；PaletteCard 使用 `paletteColor`
+
+### PaletteCard 模板规则
+
 - **PaletteCard 比例系统**: `aspectPreset` 支持 `auto` / `4:3` / `16:9` / `20:9` / `5:4`；`auto` 不裁切，默认左右布局，照片在左、右侧生成与原图同像素尺寸的色卡；非 `auto` 比例按布局方向转置，左右布局必须保持用户选的横向比例（如 `20:9`），上下布局必须转置为竖向比例（如 `9:20`），不能再按原图横竖决定最终画幅
-- **PaletteCard 裁切设置**: `cropX` / `cropY` 是 0-100 的取景位置百分比，`cropZoom` 是 1-3 的额外放大倍数；这些设置只作用于非 `auto` 比例，裁切必须通过 Dialog 弹窗/卡片完成，在弹窗里选择比例、触摸/拖拽取景、调整缩放，点击确认后才写回主预览；预览和导出必须使用同一套 cover + background-position 数学
+- **PaletteCard 裁切设置**: PaletteCard 复用 `src/features/crop/CropDialog.jsx`；`cropX` / `cropY` 是 0-100 的取景位置百分比，`cropZoom` 是 1-3 的额外放大倍数，`layoutDirection` 会映射到 `photoPosition`；这些设置只作用于非 `auto` 比例，裁切必须在弹窗里选择比例、触摸/拖拽取景、调整缩放，点击确认后才写回主预览；预览和导出必须使用同一套 cover + background-position 数学
 - **PaletteCard 布局计算**: `src/templates/PaletteCard/paletteCardLayout.js` 负责横竖判断、比例解析、默认照片位置、边框/分割线尺寸、原始导出尺寸和质量档位等比例缩放；PaletteCard 的 DOM 预览和 Canvas 导出都必须从这里取尺寸
 - **PaletteCard 布局控制**: 用户通过“左右/上下 + 反转”控制照片和色卡顺序，内部映射到 `photoPosition: left/right/top/bottom`；左右默认照片左色卡右，反转后色卡左照片右；上下默认照片上色卡下，反转后色卡上照片下
-- **预览等比导出**: PaletteCard 优先使用 `src/templates/PaletteCard/export.js` 暴露的 Canvas 导出；根节点仍保留 `data-export-mode="scale-preview"`、`data-export-base-width`、`data-export-base-height` 作为 html2canvas 兜底路径，避免导出重排
+- **预览等比导出**: PaletteCard 使用 `src/templates/PaletteCard/export.js` 暴露的 Canvas 导出，并在 `config.js` 声明 `exportStrategy: 'canvas'`；根节点仍保留 `data-export-mode="scale-preview"`、`data-export-base-width`、`data-export-base-height` 作为旧兜底路径，避免导出重排
 - **导出质量缩放**: PaletteCard 原始画质按原图可用像素推导最大成片尺寸，高清为原始尺寸 `0.8x`，标准为原始尺寸 `0.5x`，长宽必须同时按同一系数缩放
 - **自动对比文字**: `src/utils/colorContrast.js` 提供 `getReadableTextColor(hex)`；PaletteCard 默认 `cardTextColorMode: 'auto'`，手动选色后切到 `custom`
 - **PaletteCard 完整预览**: `config.fitPreview` 会让 `CanvasPreview` 隐藏滚动条并提供稳定的 `[data-preview-bounds]` 测量节点；PaletteCard 只能读取这个稳定预览框的宽高计算最大宽度，不能读取被模板自身撑开的高度，否则网页端会出现预览持续变小的反馈循环
 - **PaletteCard 文字保护**: 色卡只渲染顶部色值标识和居中的 `cardTitle`；`cardTitle` 默认空白，由用户自填，不能再自动显示默认标题、副标题或备注；`titleFontSizePx` 是用户选择的目标 px 字号；`autoFitText` 开启时会根据画幅比例、字体预设、标题长度和色卡面板实际宽高缩放，防止文字溢出；移动端预览里字号、padding、gap 都必须按色卡面板比例缩小，顶部色值和居中文字都必须保留可见区域；Canvas 导出的中心文字必须按和 DOM 预览一致的多行换行逻辑绘制，不能导出成单行截断
 - **PaletteCard 边框**: `showFrameBorder`、`frameBorderWidth`、`frameBorderColor` 控制外框；`showDivider` 控制照片和色卡之间的分割线，默认沿用外框颜色和粗细
 - **PaletteCard 图片比例**: 照片必须通过 `.imageFrame` 的 `background-image` + `background-size: cover` 填充裁切，不允许拉伸变形；可见图像不要用 `<img object-fit>` 承载，因为 html2canvas 可能在导出时拉伸它；隐藏 `<img>` 仅用于预加载
+
+### SocialCanvas 模板规则
+
+- **用途与发布状态**: SocialCanvas 的模板 ID 为 `social-canvas`，当前已发布到正式市场 `/`；用于把原图完整放进指定社媒画幅，以纯色填充剩余区域
+- **画布比例**: `aspectPreset` 支持 `original` / `3:4` / `4:5` / `1:1` / `9:16` / `16:9`，默认 `3:4`；切换比例不得进入裁切，也不得改变原图宽高比
+- **完整图片布局**: 主图使用 contain 数学完整显示，`imageScale` 控制相对最大可容纳尺寸，`imageAlignX` / `imageAlignY` 控制剩余空间中的位置；DOM 预览和 Canvas 导出必须共同使用 `socialCanvasLayout.js`
+- **原图像素导出**: 原始画质根据图片 `naturalWidth` / `naturalHeight` 推导画布尺寸，让完整主图至少一条边保持原始可用像素；导出尺寸不能读取手机或网页预览 DOM 的宽高
+- **超大图保护**: 为控制移动浏览器内存，原始画质最长边上限为 6000px；高清为原始画布 `0.8x`，标准为 `0.5x`，长宽必须使用同一缩放系数
+- **背景和装饰**: `canvasColor` 默认白色；`imageRadiusPx`、`imageBorderWidthPx`、`imageBorderColor` 必须按 1080px 参考画布等比例缩放，保证预览和导出一致
+- **专属 Canvas 导出**: `config.js` 必须声明 `exportStrategy: 'canvas'`，`export.js` 必须直接读取原始图片并创建目标像素 Canvas，不允许截图预览 DOM 作为正式导出

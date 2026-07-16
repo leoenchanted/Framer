@@ -20,6 +20,7 @@ Object.entries(configModules).forEach(([configPath, mod]) => {
   const componentKey = `${dir}/${name}.jsx`;
   const controlsKey = `${dir}/${name}Controls.jsx`;
   const exportKey = `${dir}/export.js`;
+  const exportCanvas = exportModules[exportKey]?.default || null;
 
   registry.push({
     id: config.id,
@@ -33,9 +34,10 @@ Object.entries(configModules).forEach(([configPath, mod]) => {
     hiddenBaseControls: config.hiddenBaseControls || [],
     colorPaletteSetting: config.colorPaletteSetting,
     fitPreview: config.fitPreview || false,
+    exportStrategy: config.exportStrategy || (exportCanvas ? 'canvas' : 'html2canvas'),
     Component: lazy(templateComponents[componentKey]),
     Controls: lazy(templateComponents[controlsKey] || (() => Promise.resolve({ default: () => null }))),
-    exportCanvas: exportModules[exportKey]?.default || null,
+    exportCanvas,
   });
 });
 
