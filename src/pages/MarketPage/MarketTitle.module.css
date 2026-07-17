@@ -1,67 +1,55 @@
-.box {
-  margin-bottom: 34px;
+.intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.38fr);
-  gap: 24px;
-  align-items: end;
-  border-bottom: var(--border-thick) solid var(--text-dark);
-  padding-bottom: 22px;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
 }
 
-.kicker {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-bottom: 12px;
-  padding: 5px 9px 4px;
-  background: var(--text-dark);
-  color: var(--surface);
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
-  grid-column: 1 / -1;
-}
-
-.heading {
+.number {
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(42px, 7vw, 92px);
-  font-weight: 700;
-  text-transform: uppercase;
-  line-height: 0.88;
-  max-width: 860px;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 0.78;
 }
 
-.subtitle {
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.45;
-  margin-top: 0;
-  padding: 14px 0 0 16px;
-  border-left: 1px solid var(--text-dark);
-  text-transform: uppercase;
-  align-self: end;
+.number small {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 7px;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
 }
 
-@media (max-width: 767px) {
-  .box {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    margin-bottom: 22px;
-    padding-bottom: 18px;
+.copy h1 {
+  margin: 0 0 7px;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.copy p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+@media (max-width: 520px) {
+  .intro {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 12px;
   }
 
-  .heading {
-    font-size: clamp(38px, 13vw, 64px);
+  .number {
+    font-size: 44px;
   }
 
-  .subtitle {
-    font-size: 12px;
-    padding: 10px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--text-dark);
+  .copy h1 {
+    font-size: 20px;
   }
 }

@@ -2,8 +2,8 @@ import Button from '../../../components/ui/Button.jsx';
 
 export default function ExportButton({ onClick, disabled }) {
   return (
-    <Button variant="dark" onClick={onClick} disabled={disabled}>
-      💾 导出原图高清文件
+    <Button id="export-action" variant="dark" onClick={onClick} disabled={disabled}>
+      生成并导出
     </Button>
   );
 }

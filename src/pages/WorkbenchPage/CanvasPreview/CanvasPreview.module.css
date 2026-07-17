@@ -1,63 +1,120 @@
 .container {
-  background: var(--surface-raised);
-  border: var(--border-thick) solid var(--text-dark);
-  border-radius: 0;
-  box-shadow: var(--shadow-hard);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 600px;
   position: relative;
-  background-image:
-    linear-gradient(90deg, transparent 0, transparent calc(100% - 1px), rgba(0, 0, 0, 0.08) calc(100% - 1px)),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 32px);
-  background-size: 32px 32px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 34px minmax(0, 1fr);
+  overflow: hidden;
+  background: #eceeec;
 }
 
 .container::before {
-  content: 'LIVE PRINT PREVIEW';
+  content: '';
   position: absolute;
-  top: -14px;
-  left: 18px;
-  z-index: 2;
-  padding: 3px 8px 2px;
-  background: var(--accent-blue);
-  color: #ffffff;
-  border: 1px solid var(--text-dark);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(16, 17, 20, 0.042) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 17, 20, 0.042) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.stageMeta {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 13px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.66);
+  color: var(--muted);
+  font-size: 8px;
+  backdrop-filter: blur(10px);
+}
+
+.stageMeta div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stageMeta b {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.liveDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.canvasZone {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 34px;
+}
+
+.topNote,
+.sideNote {
+  position: absolute;
+  z-index: 1;
+  color: #8b9199;
+  font-size: 6.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.topNote {
+  left: 50%;
+  top: 13px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.sideNote {
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  white-space: nowrap;
 }
 
 .canvasHolder {
+  position: relative;
   width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   overflow: auto;
-  max-height: 70vh;
 }
 
 .fitPreview {
-  height: min(70vh, 720px);
-  max-height: 720px;
   overflow: hidden;
 }
 
 .scaledWrapper {
-  display: inline-block;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
-  overflow: hidden;
+  max-height: 100%;
 }
 
-.fitPreview .fitPreviewWrapper {
+.fitPreviewWrapper {
   width: 100%;
-  max-height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  height: 100%;
 }
 
 .scaledWrapper:not(.fitPreviewWrapper) img {
@@ -66,40 +123,31 @@
 }
 
 .loading {
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: 10px;
 }
 
-@media (max-width: 767px) {
-  .container {
-    height: 100%;
-    min-height: 0;
-    padding: 12px;
-    border-radius: 0;
-    box-shadow: var(--shadow-soft);
-    overflow: hidden;
+@media (max-width: 860px) {
+  .canvasZone {
+    padding: 18px;
   }
 
-  .canvasHolder {
-    height: 100%;
-    max-height: 100%;
-    overflow: hidden;
-    overscroll-behavior: contain;
-  }
-
-  .fitPreview {
-    height: 100%;
-    max-height: 100%;
-  }
-
-  .scaledWrapper {
-    max-height: 100%;
+  .sideNote {
+    display: none;
   }
 }
 
-@media (max-width: 480px) {
-  .container {
-    padding: 10px;
+@media (max-width: 520px) {
+  .stageMeta > span {
+    display: none;
+  }
+
+  .topNote {
+    top: 8px;
+  }
+
+  .canvasZone {
+    padding: 18px 12px 10px;
   }
 }

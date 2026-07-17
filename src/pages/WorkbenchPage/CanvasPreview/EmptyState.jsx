@@ -1,13 +1,20 @@
 import styles from './EmptyState.module.css';
 
 export default function EmptyState() {
+  function chooseImage() {
+    document.getElementById('image-upload')?.click();
+  }
+
   return (
     <div className={styles.state}>
-      <span className={styles.icon}>📷</span>
-      <h3 className={styles.title}>工作台就绪</h3>
+      <div className={styles.index}>A<span>/</span>01</div>
+      <h3 className={styles.title}>放入一张照片</h3>
       <p className={styles.desc}>
-        请在左侧上传照片，系统将实时进行重渲染与高级色彩映射
+        支持 JPG、PNG、WEBP。图片只在当前浏览器中读取。
       </p>
+      <button type="button" className={styles.chooseButton} onClick={chooseImage}>
+        选择照片
+      </button>
     </div>
   );
 }

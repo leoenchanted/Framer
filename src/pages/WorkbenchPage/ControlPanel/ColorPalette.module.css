@@ -1,34 +1,5 @@
-.box {
-  background: var(--surface);
-  border: 1px dashed var(--text-dark);
-  border-radius: 0;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.dots {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 0;
-  border: 1px solid var(--text-dark);
-  cursor: pointer;
-  transition: var(--transition-snap);
-}
-
-.dot:hover {
-  transform: scale(1.15);
-}
-
-.hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted);
-}
+.box { display: flex; flex-direction: column; gap: 8px; }
+.dots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.dot { width: 100%; aspect-ratio: 1; border: 1px solid var(--line-dark); transition: transform 0.16s ease, box-shadow 0.16s ease; }
+.dot:hover { z-index: 1; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(20, 24, 31, 0.12); }
+.hint { color: var(--muted); font-size: 8px; line-height: 1.45; }

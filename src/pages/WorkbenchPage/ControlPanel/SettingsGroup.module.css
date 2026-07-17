@@ -2,26 +2,22 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
-  padding-top: 2px;
+  padding: 0 11px 11px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .label {
-  font-size: 14px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-family: var(--font-mono);
+  min-height: 38px;
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-.label::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: var(--nothing-red);
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-  flex-shrink: 0;
+  margin: 0 -11px;
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--line);
+  background: #fafbfa;
+  color: var(--ink-2);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.25;
 }

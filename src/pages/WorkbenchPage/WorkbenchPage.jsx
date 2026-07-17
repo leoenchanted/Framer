@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { gsap } from 'gsap';
 import { useParams } from 'react-router-dom';
 import { useEditor } from '../../context/EditorContext.jsx';
 import { getTemplateById } from '../../templates/registry.js';
+import { prefersReducedMotion } from '../../utils/motion.js';
 import ControlPanel from './ControlPanel/ControlPanel.jsx';
 import CanvasPreview from './CanvasPreview/CanvasPreview.jsx';
 import styles from './WorkbenchPage.module.css';
@@ -73,17 +75,68 @@ export default function WorkbenchPage() {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    if (!template || !layoutRef.current || prefersReducedMotion()) return undefined;
+
+    const context = gsap.context(() => {
+      const timeline = gsap.timeline({ defaults: { ease: 'power2.out' } });
+      timeline
+        .from(layoutRef.current, { opacity: 0, duration: 0.24 })
+        .from(`.${styles.toolrail} button`, {
+          x: -14,
+          opacity: 0,
+          duration: 0.28,
+          stagger: 0.04,
+        }, '-=0.16')
+        .from(`.${styles.previewPane}`, {
+          scale: 0.995,
+          opacity: 0.5,
+          duration: 0.3,
+        }, '-=0.25')
+        .from(`.${styles.controlsPane}`, {
+          x: 22,
+          opacity: 0,
+          duration: 0.3,
+        }, '-=0.28');
+    }, layoutRef);
+
+    return () => context.revert();
+  }, [templateId, template]);
+
   if (!template) {
     return <div className={styles.notFound}>TEMPLATE NOT FOUND // 404</div>;
   }
 
+  function openImagePicker() {
+    document.getElementById('image-upload')?.click();
+  }
+
+  function openExportDialog() {
+    document.getElementById('export-action')?.click();
+  }
+
+  function focusSettings() {
+    document.querySelector('[data-inspector-scroll]')?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <div className={styles.layout} ref={layoutRef}>
+      <nav className={styles.toolrail} aria-label="工作台工具">
+        <button type="button" className={styles.activeTool} onClick={focusSettings}>
+          <span aria-hidden="true">▦</span>设置
+        </button>
+        <button type="button" onClick={openImagePicker}>
+          <span aria-hidden="true">▧</span>图片
+        </button>
+        <button type="button" onClick={openExportDialog} disabled={!state.imageBlobUrl}>
+          <span aria-hidden="true">↓</span>导出
+        </button>
+      </nav>
+      <main className={styles.previewPane}>
+        <CanvasPreview template={template} />
+      </main>
       <div className={styles.controlsPane}>
         <ControlPanel template={template} />
-      </div>
-      <div className={styles.previewPane}>
-        <CanvasPreview template={template} />
       </div>
     </div>
   );

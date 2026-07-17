@@ -18,9 +18,9 @@
 
 Editorial Neo-Brutalism（杂志编辑感的新粗野主义）风格的摄影边框/水印模板编辑器。用户上传照片后选择模板进行边框编辑，支持色彩提取、自定义文字、机型外壳等，最终以可选画质导出。
 
-- **技术栈**: React 19 + Vite 6 + React Router 7 + html2canvas + PWA
+- **技术栈**: React 19 + Vite 6 + React Router 7 + GSAP 3 + html2canvas + PWA
 - **样式方案**: CSS Modules + CSS 自定义属性（无 Tailwind）
-- **设计风格**: Editorial Neo-Brutalism — 杂志版面感、纸张底色、细硬边框、轻量纸张阴影、打字机小字、工具台式工作区；核心强调色为红色 `#ff2a2a`，可辅助蓝色标记和黄色纸签
+- **设计风格**: Editorial Magazine Workspace — 冷灰纸张底色、1px 精细分隔线、轻量纸张阴影、Cormorant Garamond 编辑标题、Inter 紧凑工具文字；主强调色为蓝色 `#305cff`，橙色 `#ff6a2c` 和青色 `#00a7bb` 只用于状态与局部标记
 - **开发端口**: `npm run dev` → http://localhost:5173
 - **构建**: `npm run build` → `dist/`
 
@@ -50,16 +50,16 @@ src/
 │   └── crop/                       # 通用裁切能力: CropDialog + 标准裁切字段
 │
 ├── pages/
-│   ├── MarketPage/                 # 首页 — 模板市场卡片网格
+│   ├── MarketPage/                 # 首页 — 可搜索的编辑杂志式模板市场
 │   │   ├── MarketPage.jsx
 │   │   ├── MarketTitle.jsx
 │   │   ├── TemplateGrid.jsx
 │   │   └── TemplateCard.jsx        # 点击 → navigate(/edit/:id)
 │   │
-│   └── WorkbenchPage/              # 编辑页 — 控制面板 + 实时预览
+│   └── WorkbenchPage/              # 编辑页 — 工具栏 + 实时画布 + 参数面板
 │       ├── WorkbenchPage.jsx
 │       ├── ControlPanel/
-│       │   ├── ControlPanel.jsx     # 主控制面板 (sticky 侧边栏)
+│       │   ├── ControlPanel.jsx     # 右侧参数面板（独立滚动）
 │       │   ├── UploadButton.jsx     # 图片上传 + EXIF + 色彩提取
 │       │   ├── SettingsGroup.jsx    # 可复用设置组 (label + 控件)
 │       │   ├── ColorPalette.jsx     # 提取色板 → 点击切换边框色
@@ -212,9 +212,11 @@ Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SE
 
 ## 响应式断点
 
-- **Desktop** ≥1024px: 两栏 `400px + 1fr`，控制面板 sticky
-- **Tablet** 768-1023px: 两栏 `320px + 1fr`
-- **Mobile** <768px: 一屏内上下编辑台，预览固定在上方，设置面板在下方独立滚动；外层页面不应整体滚动导致预览离开视口
+- **Desktop** >1080px: 编辑器使用 `66px 工具栏 + 弹性画布 + 336px 参数面板` 三栏布局；模板市场使用双列编辑卡片
+- **Compact Desktop / Tablet** 861-1080px: 保持三栏，参数面板收窄到 `306px`
+- **Tablet / Mobile** ≤860px: 隐藏工具栏，编辑器切换为 `47% 预览 + 53% 参数面板` 的上下布局；预览始终在上，参数面板独立滚动
+- **Small Mobile** ≤520px: 顶栏隐藏次要状态文字，画布和市场边距进一步压缩，按钮与输入仍须保持可触控尺寸
+- 外层页面不得整体滚动导致编辑预览离开视口；模板自身必须读取稳定的 `[data-preview-bounds]` 等比适配
 
 ## PWA
 
@@ -234,6 +236,7 @@ Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SE
 ```
 react / react-dom         ^19
 react-router-dom          ^7
+gsap                      ^3.12
 html2canvas               ^1.4
 exif-js                   ^2.3
 @vitejs/plugin-react      ^4
@@ -246,7 +249,10 @@ vite-plugin-pwa           ^0.21
 ### 项目通用规则
 
 - **Dialog 必须用 Portal**: 控制面板有 `position: sticky` + `overflow: auto`，会截断普通 DOM 流中的弹窗
-- **全站 UI 风格**: 站点 UI 必须保持 Editorial Neo-Brutalism：低圆角或无圆角、细黑色硬边框、轻量纸张阴影、纸张底色、印刷网格/分隔线、serif 大标题和 mono 小字；避免黑色实体 offset 阴影、圆润 SaaS 卡片、渐变装饰、玻璃拟态和大面积柔和阴影
+- **全站 UI 风格**: 站点 UI 必须保持 Editorial Magazine Workspace：冷灰白纸张、1px 细线、轻量纸张阴影、细密印刷网格、Cormorant Garamond 大标题和 Inter 小字；蓝色为主交互标记，橙色/青色为辅助状态；避免粗黑边框、黑色实体 offset 阴影、圆润 SaaS 卡片、渐变装饰和大面积柔和阴影
+- **市场与编辑器骨架**: 市场页保留期刊信息条、搜索、编辑式双列模板卡和页脚；编辑器桌面端保留左工具栏、中间舞台、右参数面板，移动端必须转为上方预览、下方设置的单列工具台
+- **UI 重构边界**: 页面壳、组件结构和 CSS 可以调整，但不得因为视觉改造改写上传、EXIF、色彩提取、裁切坐标、模板布局数学或 Canvas 导出算法；预览和导出仍以各模板共享布局模块为准
+- **GSAP 动效边界**: 页面入场、卡片扫描/倾斜、弹窗和预览反馈统一使用 GSAP，并尊重 `prefers-reduced-motion`；预览动效只能作用于独立包装层的 `transform` / `opacity`，不得动画模板根节点宽高、`data-preview-bounds` 或任何参与导出尺寸计算的属性
 - **UI 间距规范**: 网页端保持杂志版面的大标题和清晰栏目间距；移动端保持紧凑工具台布局，控件要有足够触控高度，文本不得挤出按钮、标签或卡片
 - **模板根元素必须有 `data-template-root`**: 导出依赖此属性定位
 - **html2canvas 限制**: 不支持 `backdrop-filter`、`mix-blend-mode` 等高级 CSS，模板样式需保持简单

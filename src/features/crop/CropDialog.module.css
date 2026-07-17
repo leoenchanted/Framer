@@ -10,40 +10,49 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 18px;
+  padding-bottom: 15px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
 
 .cropDialogHeader h2 {
   margin: 0;
-  font-size: 28px;
-  line-height: 1;
+  font-family: var(--font-editorial);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 0.9;
 }
 
 .cropEyebrow {
   margin: 0 0 6px;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--nothing-red);
+  color: var(--blue);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
 }
 
 .cropClose {
   width: 36px;
   height: 36px;
-  border: 3px solid var(--text-dark);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text-dark);
-  font-size: 24px;
-  font-weight: 700;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-dark);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 400;
   line-height: 1;
-  box-shadow: var(--shadow-soft);
+  transition: 0.16s ease;
+}
+
+.cropClose:hover {
+  border-color: var(--ink);
+  background: var(--paper-2);
 }
 
 .toolbarGroup {
   display: grid;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .cropButtonRow {
@@ -58,14 +67,13 @@
   min-height: 132px;
   max-height: min(58svh, 560px);
   margin-inline: auto;
-  border: 3px solid var(--text-dark);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--ink);
   background-color: #111111;
   background-repeat: no-repeat;
   overflow: hidden;
   cursor: grab;
   touch-action: none;
-  box-shadow: var(--shadow-soft);
+  box-shadow: 8px 8px 0 rgba(16, 17, 20, 0.08);
 }
 
 .cropStage:active {
@@ -89,7 +97,7 @@
   top: 50%;
   width: 18px;
   height: 18px;
-  border: 3px solid #ffffff;
+  border: 2px solid #ffffff;
   border-radius: 999px;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -98,16 +106,19 @@
 
 .cropHint {
   margin-top: 10px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 500;
   line-height: 1.35;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .cropLabel {
   margin: 0;
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .cropActions {
@@ -120,14 +131,15 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  padding-top: 16px;
   margin-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 767px) {
   .cropDialog {
     width: 100%;
     max-height: 92svh;
-    padding: 18px;
   }
 
   .cropDialogHeader h2 {

@@ -1,6 +1,5 @@
 import { Suspense, useState } from 'react';
 import { useEditor } from '../../../context/EditorContext.jsx';
-import BackButton from './BackButton.jsx';
 import UploadButton from './UploadButton.jsx';
 import SettingsGroup from './SettingsGroup.jsx';
 import ColorPalette from './ColorPalette.jsx';
@@ -46,19 +45,21 @@ export default function ControlPanel({ template }) {
   }
 
   return (
-    <aside className={styles.panel}>
+    <aside className={styles.panel} data-inspector-scroll>
       <div className={styles.header}>
-        <BackButton />
+        <strong>参数</strong>
         <span className={styles.badge}>{template.name}</span>
       </div>
 
-      <UploadButton />
+      <div className={styles.assetSection}>
+        <UploadButton />
 
-      {imageBlobUrl && (
-        <button className={styles.resetBtn} onClick={handleReset}>
-          ✕ 清除图片
-        </button>
-      )}
+        {imageBlobUrl && (
+          <button className={styles.resetBtn} onClick={handleReset}>
+            清除当前照片
+          </button>
+        )}
+      </div>
 
       {isBaseControlVisible('padding') && (
         <SettingsGroup label="基础边框宽度 (Base Padding)">

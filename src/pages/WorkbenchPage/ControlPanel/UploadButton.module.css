@@ -1,58 +1,34 @@
 .trigger {
   width: 100%;
-  padding: 16px;
-  border: 2px solid var(--text-dark);
-  border-radius: 0;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: var(--transition-snap);
+  min-height: 68px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 10px;
-  background: var(--surface-raised);
-  color: var(--text-dark);
+  justify-content: center;
+  padding: 12px;
+  border: 1px dashed var(--line-dark);
+  background: #fbfcfb;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.18s ease;
 }
 
 .trigger:hover {
-  background: var(--accent-yellow);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-soft);
+  border-color: var(--blue);
+  color: var(--blue);
+  background: rgba(48, 92, 255, 0.035);
 }
 
-.trigger:active {
-  transform: translateY(1px);
-  box-shadow: none;
+.trigger input { display: none; }
+
+.status, .error {
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  font-size: 8px;
+  line-height: 1.45;
 }
 
-.trigger input[type='file'] {
-  display: none;
-}
-
-.status,
-.error {
-  width: 100%;
-  margin-top: -8px;
-  padding: 10px 12px;
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-  box-shadow: var(--shadow-line);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.status {
-  background: var(--accent-yellow);
-  color: var(--text-dark);
-}
-
-.error {
-  background: var(--nothing-red);
-  color: #ffffff;
-}
+.status { color: #28717b; background: #f1faf9; }
+.error { color: #a43d29; background: #fff5f2; }
