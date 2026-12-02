@@ -12,7 +12,7 @@ export default {
   emptyHint: '导入一组照片，开始排列胶卷。',
   minPhotos: 3,
   hidePalette: true,
-  order: 1,
+  order: 3,
   description: '把一组照片装进同一卷胶片，保留片头、齿孔和连续帧号。',
   capabilities: [
     '135 齿孔与 120 方形片窗',

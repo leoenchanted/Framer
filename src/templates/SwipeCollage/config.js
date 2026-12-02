@@ -10,7 +10,7 @@ export default {
     '添加无衬线或衬线文字，逐屏预览并按序导出 ZIP',
   ],
   visibility: 'public',
-  order: -1,
+  order: 2,
   batch: true,
   collection: true,
   queueLabel: '照片顺序',

@@ -29,9 +29,10 @@ export default function ExportDialog({ open, onClose, template }) {
   return (
     <Dialog open={open} onClose={close} label="导出成片">
       <div className={styles.wrapper}>
-        <h2 className={styles.title}>导出成片</h2>
+        <h2 className={styles.title}>选择导出画质</h2>
+        <p className={styles.subtitle}>Export Quality Selection</p>
         {multiple && (
-          <label>
+          <label className={styles.scope}>
             导出范围{' '}
             <select
               value={all ? 'all' : 'one'}
@@ -52,6 +53,7 @@ export default function ExportDialog({ open, onClose, template }) {
               }
             >
               <input
+                className={styles.radioInput}
                 type="radio"
                 name="export-quality"
                 checked={state.exportQuality === value}
@@ -59,17 +61,24 @@ export default function ExportDialog({ open, onClose, template }) {
                 onChange={() => dispatch({ type: 'SET_EXPORT_QUALITY', payload: value })}
               />
               <span>
-                <strong>{label}</strong>
+                <strong className={styles.optionLabel}>
+                  {label}
+                  <span className={styles.format} aria-hidden="true">
+                    .{template.pngOnly || value === 1 ? 'PNG' : 'JPEG'}
+                  </span>
+                </strong>
                 <small className={styles.optionDesc}>
                   {template.pngOnly
-                    ? ['PNG · 原尺寸', 'PNG · 80% 尺寸', 'PNG · 50% 尺寸'][i]
-                    : ['PNG · 无损', 'JPEG · 90% 画质', 'JPEG · 75% 画质'][i]}
+                    ? ['原尺寸', '80% 尺寸', '50% 尺寸'][i]
+                    : ['100% 无损输出', '90% 高质量', '75% 适合分享'][i]}
                 </small>
               </span>
             </label>
           ))}
         </div>
-        <small>{count > 1 ? count + ' 张成片将按顺序打包为 ZIP。' : '下载一张成片。'}</small>
+        <small className={styles.summary}>
+          {count > 1 ? count + ' 张成片将按顺序打包为 ZIP。' : '下载一张成片。'}
+        </small>
         {error && <p role="alert">{error}</p>}
         <div className={styles.actions}>
           <Button onClick={close} disabled={!!progress}>

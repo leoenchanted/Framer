@@ -1,6 +1,6 @@
 import styles from './TemplateSample.module.css';
 
-export default function TemplateSample({ id, paper = '#ebe4d7' }) {
+export default function TemplateSample({ id }) {
   if (id === 'swipe-collage')
     return (
       <div className={styles.sample + ' ' + styles.swipe} aria-hidden="true">
@@ -10,14 +10,6 @@ export default function TemplateSample({ id, paper = '#ebe4d7' }) {
               <img src="/studio/ridge.jpg" alt="" style={{ left: -100 * i + '%' }} />
             </div>
           ))}
-        </div>
-      </div>
-    );
-  if (id === 'social-canvas')
-    return (
-      <div className={styles.sample + ' ' + styles.social} aria-hidden="true">
-        <div className={styles.paper}>
-          <img src="/studio/valley.jpg" alt="" />
         </div>
       </div>
     );
@@ -50,25 +42,5 @@ export default function TemplateSample({ id, paper = '#ebe4d7' }) {
         </div>
       </div>
     );
-  if (id === 'palette-card')
-    return (
-      <div aria-hidden="true" className={styles.sample + ' ' + styles.palette}>
-        <div className={styles.paletteSheet}>
-          <img src="/studio/lake.jpg" alt="" />
-          <div>
-            <small>#C5D5BC</small>
-            <i>Stillwater</i>
-          </div>
-        </div>
-      </div>
-    );
-  return (
-    <div
-      className={styles.sample + ' ' + styles.other}
-      style={{ backgroundColor: paper }}
-      aria-hidden="true"
-    >
-      <img src="/studio/valley.jpg" alt="" />
-    </div>
-  );
+  return null;
 }

@@ -10,9 +10,6 @@
 .film {
   background: #c27e5e;
 }
-.palette {
-  background: #aeb7a4;
-}
 .camera {
   background: #cdc4b1;
 }
@@ -61,40 +58,6 @@
   color: #eecb76;
   font: 500 0.85cqw monospace;
 }
-.paletteSheet {
-  width: 76%;
-  height: 61%;
-  display: flex;
-  background: #c5d5bc;
-  transform: rotate(-6deg);
-  border: 1px solid #25291e;
-  box-shadow: 1px 4px 4px #25291e34;
-}
-.paletteSheet img {
-  width: 51%;
-  height: 100%;
-  object-fit: cover;
-  border-right: 1px solid #3f4c40;
-}
-.paletteSheet div {
-  flex: 1;
-  position: relative;
-  display: grid;
-  place-content: center;
-  color: #273e37;
-}
-.paletteSheet small {
-  position: absolute;
-  top: 8%;
-  left: 9%;
-  font: 0.95cqw monospace;
-}
-.paletteSheet i {
-  font:
-    italic 6cqw Georgia,
-    serif;
-  letter-spacing: -0.07em;
-}
 .cameraSheet {
   width: 45%;
   height: 89%;
@@ -133,12 +96,6 @@
   font: 1.05cqw monospace;
   align-self: start;
 }
-.other img {
-  width: 73%;
-  height: 67%;
-  object-fit: cover;
-  box-shadow: 0 0 0 7px #faf7ef;
-}
 .swipe {
   background: #7b9090;
 }
@@ -161,20 +118,4 @@
   max-width: none;
   height: 100%;
   object-fit: cover;
-}
-.social {
-  background: #b4a29a;
-}
-.paper {
-  height: 86%;
-  aspect-ratio: 3/4;
-  background: #f9f7ee;
-  display: grid;
-  place-items: center;
-  transform: rotate(5deg);
-  box-shadow: 2px 3px 6px #322d2538;
-}
-.paper img {
-  width: 88%;
-  height: auto;
 }

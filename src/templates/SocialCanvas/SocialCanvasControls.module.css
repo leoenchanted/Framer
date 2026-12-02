@@ -16,7 +16,7 @@
 .positions button {
   color: var(--text-dark);
   background: var(--surface-raised);
-  border: 1px solid var(--paper-rule);
+  border: 1px solid var(--line-dark);
   font: 19px var(--font-mono);
 }
 .positions button[aria-pressed='true'] {
@@ -27,7 +27,7 @@
   margin-top: 8px;
 }
 .outputSummary {
-  border-block: 1px solid var(--paper-rule);
+  border-block: 1px solid var(--line);
   padding: 10px 0;
   display: flex;
   align-items: center;

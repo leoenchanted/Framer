@@ -31,17 +31,17 @@
   width: 100%;
   height: 38px;
   padding: 5px 8px;
-  border: 1px solid #b5b1a4;
+  border: 1px solid var(--line-dark);
   border-radius: 0;
   background: var(--surface-raised);
   color: var(--text-dark);
-  accent-color: var(--accent-red);
+  accent-color: var(--blue);
 }
 .controls input[type='range'] {
   padding: 0;
 }
 .controls details {
-  border-block: 1px solid var(--paper-muted);
+  border-block: 1px solid var(--line);
   padding: 10px 0;
   font-size: 13px;
 }
@@ -57,7 +57,7 @@
 }
 .choices button,
 .pager button {
-  border: 1px solid #a5a194;
+  border: 1px solid var(--line-dark);
   background: var(--surface-raised);
   font-size: 13px;
   min-height: 38px;
@@ -83,7 +83,7 @@
   position: relative;
   display: block;
   padding: 10px;
-  border: 1px dashed #999;
+  border: 1px dashed var(--line-dark);
   text-align: center;
   cursor: pointer;
 }

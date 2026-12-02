@@ -1,6 +1,5 @@
 import { Suspense, useState } from 'react';
 import { useEditor } from '../../../context/EditorContext.jsx';
-import BackButton from './BackButton.jsx';
 import UploadButton from './UploadButton.jsx';
 import SettingsGroup from './SettingsGroup.jsx';
 import ColorPalette from './ColorPalette.jsx';
@@ -13,7 +12,7 @@ import RangeSlider from '../../../components/ui/RangeSlider.jsx';
 import { getReadableTextColor } from '../../../utils/colorContrast.js';
 import styles from './ControlPanel.module.css';
 
-export default function ControlPanel({ template }) {
+export default function ControlPanel({ template, canExport }) {
   const { state, dispatch } = useEditor();
   const { settings, extractedColors, imageBlobUrl, imageDimensions } = state;
   const [showExport, setShowExport] = useState(false);
@@ -41,20 +40,20 @@ export default function ControlPanel({ template }) {
     }
   }
 
-  const hasContent = state.photos.length >= (template.minPhotos || 1) || template.hasOverlayContent?.(settings);
-  const canExport = hasContent && state.photos.every(p => p.ready);
   function editMetadata(key, value) {
     dispatch({ type: 'EDIT_METADATA', payload: { key, value } });
   }
 
   return (
-    <aside className={styles.panel}>
+    <aside className={styles.panel} data-inspector-scroll>
       <div className={styles.header}>
-        <BackButton />
+        <strong>参数</strong>
         <span className={styles.badge}>{template.name}</span>
       </div>
 
-      <UploadButton multiple={template.batch} queueLabel={template.queueLabel} demoPhotos={template.demoPhotos} />
+      <div className={styles.assetSection}>
+        <UploadButton multiple={template.batch} queueLabel={template.queueLabel} demoPhotos={template.demoPhotos} />
+      </div>
 
       {isBaseControlVisible('padding') && (
         <SettingsGroup label="基础边框宽度 (Base Padding)">

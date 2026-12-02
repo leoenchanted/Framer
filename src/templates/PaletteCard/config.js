@@ -2,7 +2,8 @@ const config = {
   id: 'palette-card',
   name: '主色吸取卡片',
   tag: 'PALETTE CARD',
-  batch: true, order: 2,
+  batch: true,
+  order: 0,
   visibility: 'public',
   description: '自动提取照片主色，生成一半照片、一半色卡的视觉研究卡片。适合做摄影配色归档、社媒封面、作品集色彩页。',
   capabilities: [

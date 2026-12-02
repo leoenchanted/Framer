@@ -5,7 +5,7 @@
 .count button,
 .transform button {
   background: var(--surface-raised);
-  border: 1px solid var(--paper-rule);
+  border: 1px solid var(--line-dark);
   color: var(--text-dark);
 }
 .count button {
@@ -36,7 +36,7 @@
 }
 .transform {
   padding: 8px 0 !important;
-  border-block: 1px solid var(--paper-rule) !important;
+  border-block: 1px solid var(--line) !important;
 }
 .transform label + label {
   margin-top: 6px;
@@ -69,7 +69,7 @@
 .textForm select,
 .textForm input[type='color'] {
   padding: 8px;
-  border: 1px solid var(--paper-rule);
+  border: 1px solid var(--line-dark);
   color: var(--text-dark);
   background: var(--surface-raised);
   min-width: 0;
@@ -86,7 +86,7 @@
   padding: 2px;
 }
 .textForm input[type='range'] {
-  accent-color: var(--accent-red);
+  accent-color: var(--blue);
 }
 .fontRow {
   display: grid;
@@ -111,7 +111,7 @@
   min-height: 36px;
   padding: 6px 12px;
   background: var(--surface-raised);
-  border: 1px solid var(--paper-rule);
+  border: 1px solid var(--line-dark);
   color: var(--text-dark);
 }
 .segment button[aria-pressed='true'],
