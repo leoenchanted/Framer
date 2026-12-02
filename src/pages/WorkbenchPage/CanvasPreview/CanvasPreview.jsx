@@ -11,19 +11,20 @@ export default function CanvasPreview({ template }) {
 
   return (
     <div className={styles.container} data-canvas-preview>
-      {!imageBlobUrl ? (
-        <EmptyState />
+      {!imageBlobUrl && !template.previewEmpty ? (
+        <EmptyState template={template} />
       ) : (
         <div
           className={`${styles.canvasHolder} ${template.fitPreview ? styles.fitPreview : ''}`}
           data-preview-bounds
         >
           <div
-            className={`${styles.scaledWrapper} ${template.fitPreview ? styles.fitPreviewWrapper : ''}`}
-            ref={previewRef}
+            className={`${styles.scaledWrapper} ${template.fitPreview ? styles.fitPreviewWrapper : ''} ${template.interactivePreview ? styles.interactiveWrapper : ''}`}
           >
             <Suspense fallback={<div className={styles.loading}>LOADING TEMPLATE...</div>}>
               <TemplateComponent
+                photos={state.photos}
+                photo={state.photo}
                 imageSrc={imageBlobUrl}
                 settings={settings}
                 imageDimensions={imageDimensions}

@@ -1,121 +1,134 @@
-.header {
-  max-width: 1400px;
+.header,
+.main {
+  max-width: 1480px;
   width: 100%;
-  margin: 0 auto 34px auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  background: var(--surface-raised);
-  border: var(--border-thick) solid var(--text-dark);
-  border-radius: 0;
-  padding: 18px 26px 16px;
-  box-shadow: var(--shadow-hard);
-  position: relative;
+  margin: auto;
 }
-
-.header::before {
-  content: 'PHOTO BORDER TEMPLATE INDEX';
-  position: absolute;
-  top: -15px;
-  left: 18px;
-  padding: 2px 8px;
-  background: var(--accent-yellow);
-  border: 1px solid var(--text-dark);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.brand {
-  font-family: var(--font-display);
-  font-size: clamp(34px, 5vw, 58px);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: 0;
+.header {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: clamp(22px, 4vw, 60px);
+  padding: 10px 0 17px;
+  border-bottom: 1px solid var(--text-dark);
 }
-
-.brand::after {
+.brand {
+  display: inline-flex;
+  align-items: center;
+  font:
+    800 clamp(23px, 2.2vw, 34px) / 1 Arial,
+    sans-serif;
+  letter-spacing: -0.085em;
+}
+.brand i {
+  position: relative;
+  width: 0.86em;
+  height: 0.86em;
+  border: 2px solid currentColor;
+  margin-right: 0.3em;
+}
+.brand i::before,
+.brand i::after {
   content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  background-color: var(--nothing-red);
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-  animation: blink 1.5s infinite;
+  position: absolute;
+  background: var(--bg-main);
 }
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+.brand i::before {
+  left: 22%;
+  right: 22%;
+  top: -3px;
+  bottom: -3px;
 }
-
-.accent {
-  color: var(--nothing-red);
+.brand i::after {
+  top: 22%;
+  bottom: 22%;
+  left: -3px;
+  right: -3px;
 }
-
+.brand span {
+  color: var(--accent-red);
+}
+.header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(15px, 2vw, 30px);
+  margin-left: auto;
+}
+.header nav button,
+.header nav a {
+  background: none;
+  border: 0;
+  color: var(--text-dark);
+  font: 600 13px var(--font-ui);
+  padding: 7px 0;
+  cursor: pointer;
+}
+.header nav button:hover,
+.header nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
 .status {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  border-left: 1px solid var(--text-dark);
-  padding-left: 14px;
-  max-width: 220px;
-  line-height: 1.25;
+  border-left: 1px solid #aaa698;
+  padding-left: clamp(15px, 2vw, 30px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 12px var(--font-mono);
 }
-
+.status b {
+  width: 6px;
+  height: 6px;
+  background: #4f6652;
+  border-radius: 50%;
+}
 .main {
-  max-width: 1400px;
-  width: 100%;
   margin: 0 auto;
   flex: 1;
-  display: flex;
-  flex-direction: column;
 }
-
 .loading {
-  font-family: var(--font-mono);
-  font-size: 18px;
+  padding: 55px 0;
   text-align: center;
-  padding: 80px 0;
+  font: 14px var(--font-mono);
+}
+.guide h2 {
+  font-family: var(--font-display);
+}
+.guide ol {
+  padding-left: 22px;
+  margin: 16px 0;
+  display: grid;
+  gap: 12px;
+}
+.guide p {
   color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
-
-@media (max-width: 767px) {
-  .header {
-    align-items: flex-start;
-    gap: 12px;
-    padding: 18px 16px 14px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow-soft);
-  }
-
-  .brand {
-    font-size: 34px;
-  }
-
-  .status {
-    font-size: 10px;
-    max-width: 128px;
-    padding-left: 10px;
-  }
+.guide > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-
-@media (max-width: 430px) {
+.guide a {
+  font-size: 12px;
+  text-decoration: underline;
+}
+.guide button {
+  background: var(--text-dark);
+  color: white;
+  border: none;
+  padding: 9px 16px;
+}
+@media (max-width: 600px) {
   .header {
-    flex-direction: column;
-    align-items: stretch;
+    gap: 14px;
+    padding: 6px 0 12px;
   }
-
   .status {
-    max-width: none;
-    border-left: 0;
-    border-top: 1px solid var(--text-dark);
-    padding: 8px 0 0;
+    display: none;
+  }
+  .header nav a,
+  .header nav button {
+    font-size: 12px;
   }
 }

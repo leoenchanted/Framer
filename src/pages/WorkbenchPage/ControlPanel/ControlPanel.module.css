@@ -53,25 +53,6 @@
   box-shadow: var(--shadow-line);
 }
 
-.resetBtn {
-  background: var(--surface);
-  border: 2px solid var(--nothing-red);
-  color: var(--text-dark);
-  padding: 10px 14px;
-  border-radius: 0;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: var(--transition-snap);
-  width: 100%;
-}
-
-.resetBtn:hover {
-  background: var(--nothing-red);
-  color: #ffffff;
-  box-shadow: var(--shadow-soft);
-}
-
 .fontSizeRow {
   display: flex;
   gap: 8px;
@@ -124,3 +105,4 @@
     font-size: 11px;
   }
 }
+.panel>small {font-size:12px;color:var(--text-muted)} .badge {background:transparent;border:0;box-shadow:none;font-family:var(--font-display);font-size:18px}

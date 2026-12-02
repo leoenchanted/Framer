@@ -3,12 +3,12 @@
   border: var(--border-thick) solid var(--text-dark);
   border-radius: 0;
   box-shadow: var(--shadow-hard);
-  padding: 24px;
+  padding: 35px 24px 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 600px;
+  min-height: min(600px, 73vh);
   position: relative;
   background-image:
     linear-gradient(90deg, transparent 0, transparent calc(100% - 1px), rgba(0, 0, 0, 0.08) calc(100% - 1px)),
@@ -17,14 +17,14 @@
 }
 
 .container::before {
-  content: 'LIVE PRINT PREVIEW';
+  content: '实时预览 / PRINT PREVIEW';
   position: absolute;
-  top: -14px;
+  top: 8px;
   left: 18px;
   z-index: 2;
   padding: 3px 8px 2px;
-  background: var(--accent-blue);
-  color: #ffffff;
+  background: var(--surface-raised);
+  color: var(--text-muted);
   border: 1px solid var(--text-dark);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -75,7 +75,7 @@
   .container {
     height: 100%;
     min-height: 0;
-    padding: 12px;
+    padding: 30px 12px 10px;
     border-radius: 0;
     box-shadow: var(--shadow-soft);
     overflow: hidden;
@@ -100,6 +100,8 @@
 
 @media (max-width: 480px) {
   .container {
-    padding: 10px;
+    padding: 30px 10px 10px;
   }
 }
+
+.interactiveWrapper { height: 100%; }

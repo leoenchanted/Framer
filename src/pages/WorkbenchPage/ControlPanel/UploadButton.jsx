@@ -1,162 +1,163 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../../../context/EditorContext.jsx';
-import { readExif } from '../../../utils/exifReader.js';
-import { extractColorsFromImage } from '../../../utils/colorExtractor.js';
-import { createBlobUrl, getImageDimensionsFromUrl } from '../../../utils/imageUtils.js';
+import { createBlobUrl } from '../../../utils/imageUtils.js';
 import styles from './UploadButton.module.css';
 
-function withTimeout(promise, timeoutMs) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => {
-      window.setTimeout(() => reject(new Error('Timed out')), timeoutMs);
-    }),
-  ]);
-}
-
-function loadImage(src, timeoutMs = 12000) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    let timeoutId;
-
-    function cleanup() {
-      window.clearTimeout(timeoutId);
-      img.onload = null;
-      img.onerror = null;
-    }
-
-    img.onload = () => {
-      cleanup();
-      resolve(img);
-    };
-
-    img.onerror = () => {
-      cleanup();
-      reject(new Error('Image decode failed'));
-    };
-
-    timeoutId = window.setTimeout(() => {
-      cleanup();
-      reject(new Error('Image decode timed out'));
-    }, timeoutMs);
-
-    img.src = src;
-  });
-}
-
-function scrollPreviewIntoView() {
-  if (typeof window === 'undefined' || window.innerWidth > 767) return;
-
-  window.setTimeout(() => {
-    document
-      .querySelector('[data-canvas-preview]')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 120);
-}
-
-export default function UploadButton() {
+export default function UploadButton({ multiple, queueLabel = '照片队列', demoPhotos = ['lake'] }) {
   const { state, dispatch } = useEditor();
-  const uploadRunRef = useRef(0);
-  const [status, setStatus] = useState('idle');
-  const [message, setMessage] = useState('');
-  const { imageBlobUrl } = state;
+  const [loadingDemo, setLoadingDemo] = useState(false);
+  const request = useRef(0);
+  const [dragOver, setDragOver] = useState(false);
+  const input = useRef(null);
+  useEffect(
+    () => () => {
+      request.current++;
+    },
+    []
+  );
 
-  useEffect(() => {
-    if (imageBlobUrl) return;
-
-    uploadRunRef.current += 1;
-    setStatus('idle');
-    setMessage('');
-  }, [imageBlobUrl]);
-
-  async function handleFile(file) {
-    if (!file) return;
-    if (file.type && !file.type.startsWith('image/')) {
-      setStatus('error');
-      setMessage('请选择图片文件。');
-      return;
-    }
-
-    const runId = uploadRunRef.current + 1;
-    uploadRunRef.current = runId;
-    const blobUrl = createBlobUrl(file);
-
-    setStatus('processing');
-    setMessage('预览已生成，正在读取尺寸和主色...');
-
-    dispatch({
-      type: 'UPLOAD_IMAGE',
-      payload: { file, blobUrl },
+  function addFiles(selection) {
+    request.current++;
+    setLoadingDemo(false);
+    const files = Array.from(selection);
+    const valid = files.filter(file => !file.type || file.type.startsWith('image/'));
+    const errors = files
+      .filter(file => !valid.includes(file))
+      .map(file => file.name + ' 不是图片文件。');
+    const photos = (multiple ? valid : valid.slice(0, 1)).map(file => {
+      const url = createBlobUrl(file);
+      return { id: url, file, url, ready: false, colors: [], edits: {} };
     });
-    scrollPreviewIntoView();
-
-    getImageDimensionsFromUrl(blobUrl, 12000)
-      .then((dimensions) => {
-        if (uploadRunRef.current !== runId) return;
-        dispatch({ type: 'SET_IMAGE_DIMENSIONS', payload: dimensions });
-        setStatus('ready');
-        setMessage('预览已生成。');
-      })
-      .catch(() => {
-        if (uploadRunRef.current !== runId) return;
-        setStatus('error');
-        setMessage('当前图片格式暂不支持预览，请在手机相册导出为 JPG/PNG 后再上传。');
-        dispatch({ type: 'RESET_IMAGE' });
-      });
-
-    withTimeout(readExif(file), 5000)
-      .then((exifText) => {
-        if (uploadRunRef.current !== runId || !exifText) return;
-        dispatch({ type: 'SET_IMAGE_METADATA_TEXT', payload: exifText });
-      })
-      .catch(() => {
-        // EXIF is optional and should never block preview.
-      });
-
-    loadImage(blobUrl)
-      .then((img) => extractColorsFromImage(img, 5))
-      .then((colors) => {
-        if (uploadRunRef.current !== runId) return;
-        dispatch({ type: 'SET_EXTRACTED_COLORS', payload: colors });
-      })
-      .catch(() => {
-        // Color extraction is best-effort and should never block preview.
-      });
+    if (photos.length)
+      dispatch({ type: 'UPLOAD_IMAGE', payload: { photos, append: multiple, errors } });
+    else dispatch({ type: 'IMPORT_ERRORS', payload: errors });
   }
 
-  async function handleChange(e) {
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-        await handleFile(file);
-      } catch {
-        setStatus('error');
-        setMessage('上传失败，请重新选择一张图片。');
+  async function loadDemo() {
+    const version = ++request.current;
+    setLoadingDemo(true);
+    try {
+      const files = await Promise.all(
+        demoPhotos.map(async name => {
+          const response = await fetch('/studio/' + name + '.jpg');
+          if (!response.ok) throw new Error();
+          return new File([await response.blob()], name + '.jpg', { type: 'image/jpeg' });
+        })
+      );
+      if (request.current === version) addFiles(files);
+    } catch {
+      if (request.current === version) {
+        setLoadingDemo(false);
+        dispatch({ type: 'IMPORT_ERRORS', payload: ['示例照片读取失败，请重试。'] });
       }
     }
-    e.target.value = '';
   }
 
+  const { photos, activeId, errors } = state;
+  const index = photos.findIndex(p => p.id === activeId);
+  function move(to) {
+    dispatch({ type: 'MOVE_PHOTO', payload: { id: activeId, to } });
+  }
   return (
-    <>
-      <label className={styles.trigger} htmlFor="image-upload">
-        📂 上传摄影原图
-        <input
-          id="image-upload"
-          type="file"
-          accept="image/*"
-          onChange={handleChange}
-        />
-      </label>
-      {message && (
-        <div
-          className={status === 'error' ? styles.error : styles.status}
-          role={status === 'error' ? 'alert' : 'status'}
-          aria-live="polite"
-        >
-          {message}
+    <section className={styles.upload}>
+      <input
+        ref={input}
+        id="image-upload"
+        type="file"
+        accept="image/*,.heic,.heif"
+        multiple={multiple}
+        hidden
+        onChange={e => {
+          addFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <button
+        type="button"
+        className={styles.trigger}
+        data-drag={dragOver}
+        onClick={() => input.current.click()}
+        onDragOver={e => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={e => {
+          e.preventDefault();
+          setDragOver(false);
+          addFiles(e.dataTransfer.files);
+        }}
+      >
+        <span className={styles.plus} aria-hidden="true">
+          ＋
+        </span>
+        <span>
+          <strong>{photos.length ? (multiple ? '追加照片' : '更换照片') : '导入照片'}</strong>
+          <small>{multiple ? '支持多选或拖入照片' : '选择或拖入一张照片'}</small>
+        </span>
+      </button>
+      {!photos.length && (
+        <button type="button" className={styles.demo} disabled={loadingDemo} onClick={loadDemo}>
+          {loadingDemo ? '正在载入…' : '用示例照片试做 →'}
+        </button>
+      )}
+      {photos.length > 0 && (
+        <>
+          <div className={styles.summary}>
+            <span>{queueLabel}</span>
+            <span>
+              {index + 1} / {photos.length}
+            </span>
+          </div>
+          <div className={styles.queue}>
+            {photos.map((p, i) => (
+              <button
+                type="button"
+                key={p.id}
+                aria-label={'选择第 ' + (i + 1) + ' 张 ' + p.file.name}
+                aria-pressed={p.id === activeId}
+                draggable
+                onDragStart={e => e.dataTransfer.setData('text/plain', p.id)}
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => {
+                  e.preventDefault();
+                  dispatch({
+                    type: 'MOVE_PHOTO',
+                    payload: { id: e.dataTransfer.getData('text/plain'), to: i },
+                  });
+                }}
+                onClick={() => dispatch({ type: 'SELECT_PHOTO', payload: p.id })}
+              >
+                {(p.thumbnail || p.id === activeId) && (
+                  <img src={p.thumbnail || p.url} alt="" loading="lazy" />
+                )}
+                <span>{String(i + 1).padStart(2, '0')}</span>
+              </button>
+            ))}
+          </div>
+          <div className={styles.tools}>
+            {multiple && (
+              <>
+                <button disabled={index < 1} onClick={() => move(index - 1)}>
+                  ← 前移
+                </button>
+                <button disabled={index >= photos.length - 1} onClick={() => move(index + 1)}>
+                  后移 →
+                </button>
+              </>
+            )}
+            <button onClick={() => dispatch({ type: 'REMOVE_PHOTO', payload: { id: activeId } })}>
+              {state.activeOverlayId ? '移除当前照片' : '移除当前'}
+            </button>
+          </div>
+          {photos.some(p => !p.ready) && <small role="status">正在读取照片…</small>}
+        </>
+      )}
+      {errors.length > 0 && (
+        <div role="alert" className={styles.error}>
+          {errors.join(' ')}
         </div>
       )}
-    </>
+    </section>
   );
 }

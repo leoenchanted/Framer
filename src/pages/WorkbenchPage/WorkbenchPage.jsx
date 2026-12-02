@@ -48,7 +48,7 @@ export default function WorkbenchPage() {
       const bodyStyle = window.getComputedStyle(document.body);
       const bottomPadding = Number.parseFloat(bodyStyle.paddingBottom) || 0;
       const viewportHeight = window.visualViewport?.height || window.innerHeight;
-      const availableHeight = Math.max(420, viewportHeight - rect.top - bottomPadding);
+      const availableHeight = Math.max(0, viewportHeight - rect.top - bottomPadding);
 
       layoutRef.current.style.setProperty(
         '--workbench-mobile-height',
@@ -71,16 +71,18 @@ export default function WorkbenchPage() {
       window.visualViewport?.removeEventListener('resize', syncMobileFrame);
       mobileQuery.removeEventListener?.('change', syncMobileFrame);
     };
-  }, []);
+  }, [state.currentTemplateId]);
 
   if (!template) {
     return <div className={styles.notFound}>TEMPLATE NOT FOUND // 404</div>;
   }
 
+  if (state.currentTemplateId !== templateId) return null;
+
   return (
     <div className={styles.layout} ref={layoutRef}>
       <div className={styles.controlsPane}>
-        <ControlPanel template={template} />
+        <ControlPanel key={templateId} template={template} />
       </div>
       <div className={styles.previewPane}>
         <CanvasPreview template={template} />

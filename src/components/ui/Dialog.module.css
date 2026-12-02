@@ -33,3 +33,4 @@
     padding: 24px;
   }
 }
+.dialog {max-height:calc(100dvh - 32px);overflow:auto}.dialog:focus {outline:0}

@@ -41,8 +41,10 @@ export default function ControlPanel({ template }) {
     }
   }
 
-  function handleReset() {
-    dispatch({ type: 'RESET_IMAGE' });
+  const hasContent = state.photos.length >= (template.minPhotos || 1) || template.hasOverlayContent?.(settings);
+  const canExport = hasContent && state.photos.every(p => p.ready);
+  function editMetadata(key, value) {
+    dispatch({ type: 'EDIT_METADATA', payload: { key, value } });
   }
 
   return (
@@ -52,13 +54,7 @@ export default function ControlPanel({ template }) {
         <span className={styles.badge}>{template.name}</span>
       </div>
 
-      <UploadButton />
-
-      {imageBlobUrl && (
-        <button className={styles.resetBtn} onClick={handleReset}>
-          ✕ 清除图片
-        </button>
-      )}
+      <UploadButton multiple={template.batch} queueLabel={template.queueLabel} demoPhotos={template.demoPhotos} />
 
       {isBaseControlVisible('padding') && (
         <SettingsGroup label="基础边框宽度 (Base Padding)">
@@ -94,7 +90,7 @@ export default function ControlPanel({ template }) {
         <SettingsGroup label="文本内容 (Text Metadata)">
           <Input
             value={settings.textContent || ''}
-            onChange={(v) => update('textContent', v)}
+            onChange={(v) => imageBlobUrl ? editMetadata('textContent', v) : update('textContent', v)}
             placeholder="输入自定义文字..."
           />
         </SettingsGroup>
@@ -119,6 +115,9 @@ export default function ControlPanel({ template }) {
 
       <Suspense fallback={null}>
         <TemplateControls
+          photo={state.photo}
+          photos={state.photos}
+          onMetadataChange={editMetadata}
           settings={settings}
           imageSrc={imageBlobUrl}
           extractedColors={extractedColors}
@@ -127,7 +126,7 @@ export default function ControlPanel({ template }) {
         />
       </Suspense>
 
-      {extractedColors.length > 0 && (
+      {!template.hidePalette && extractedColors.length > 0 && (
         <SettingsGroup label="智能提取画面主色 (Smart Palette)">
           <ColorPalette
             colors={extractedColors}
@@ -136,9 +135,10 @@ export default function ControlPanel({ template }) {
         </SettingsGroup>
       )}
 
-      <ExportButton onClick={() => setShowExport(true)} disabled={!imageBlobUrl} />
+      {template.minPhotos && state.photos.length < template.minPhotos && <small>导入至少 {template.minPhotos} 张照片即可导出胶卷。</small>}
+      <ExportButton onClick={() => setShowExport(true)} disabled={!canExport} />
 
-      <ExportDialog
+      <ExportDialog template={template}
         open={showExport}
         onClose={() => setShowExport(false)}
       />

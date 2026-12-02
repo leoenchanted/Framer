@@ -59,6 +59,10 @@ src/
     ├── VintageFilm/                # 复古暖调胶片 (双线内边框)
     ├── StreetLeica/                # 德味硬核参数 (红点+分割线)
     ├── SplitColor/                 # 色彩分离 (上色块+下图片)
+    ├── FilmRoll/                   # Gallery 胶片拼接，135 / 120、整卷 / 网格 / 切片
+    ├── SocialCanvas/               # 原图完整适配社媒画幅、九宫格对齐
+    ├── SwipeCollage/               # 照片与文字图层、画布缩放/自由变形/旋转、按屏切片
+    ├── CameraPrint/                # 实体机背 PNG、原片与逐张 EXIF
     ├── PaletteCard/                # 主色吸取卡片 (自动 4:3 / 3:4)
     └── DeviceFrame/                # 机型外壳 (手机/笔记本)
 ```
@@ -163,7 +167,9 @@ const MyTemplate = forwardRef(function MyTemplate({ imageSrc, settings }, ref) {
 }
 ```
 
-Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SET_IMAGE_METADATA_TEXT`, `UPDATE_SETTING`, `SET_EXTRACTED_COLORS`, `SET_EXPORT_QUALITY`, `RESET_IMAGE`
+队列保存在 `photos`，当前照片由 `activeId` 指定。上述单图字段由当前照片派生。版式设置共享，EXIF、人工修订、尺寸和提取色跟随各自照片。
+
+Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `IMPORT_ERRORS`, `PATCH_PHOTO`, `SELECT_PHOTO`, `MOVE_PHOTO`, `REMOVE_PHOTO`, `EDIT_METADATA`, `UPDATE_SETTING`, `SET_EXPORT_QUALITY`, `RESET_IMAGE`
 
 `SELECT_TEMPLATE` 会重置 `imageBlob` / `imageBlobUrl` / `imageDimensions` / `extractedColors` / `exportQuality`，保证每个模板都需要重新上传照片，避免跨模板串图和串主色。
 
@@ -171,9 +177,10 @@ Dispatch actions: `SELECT_TEMPLATE`, `UPLOAD_IMAGE`, `SET_IMAGE_DIMENSIONS`, `SE
 
 1. 用户点"导出" → ExportDialog 弹窗（Portal 到 body，z-index: 10000）
 2. 选择画质：原始(1.0 PNG) / 高清(0.9 JPEG) / 标准(0.75 JPEG)
-3. 查找 `[data-template-root]` DOM 元素 → cloneNode 到离屏位置
-4. 重置图片 max-width/max-height 让图片恢复到原生尺寸
-5. html2canvas 捕获 clone → canvas.toBlob → 触发下载
+3. 正式模板使用专属 Canvas 导出。多张独立成片或连续切片逐张编码并按序打包 ZIP；胶片保留透明 PNG。
+4. 其他模板查找 `[data-template-root]` DOM 元素 → cloneNode 到离屏位置
+5. 重置图片 max-width/max-height 让图片恢复到原生尺寸
+6. html2canvas 捕获 clone → canvas.toBlob → 触发下载
 
 ## 响应式断点
 
@@ -220,12 +227,12 @@ vite-plugin-pwa           ^0.21
 - **图片尺寸读取**: 使用 `getImageDimensionsFromUrl(blobUrl)` 通过 object URL 解码，不要再用 `FileReader.readAsDataURL` 整张转 base64，避免手机大图内存压力
 - **上传失败提示**: 手机 HEIC/HEIF 或浏览器不可解码图片要显示明确错误提示，并建议导出 JPG/PNG；不能静默无反应
 - **移动端上传体验**: 手机布局中预览固定在上、设置面板在下方独立滚动；上传成功后不要把外层页面滚走，预览应保持可见
-- **EXIF 解析**: `src/utils/exifReader.js` 直接 import `exif-js`，不要依赖全局 CDN 注入；无 EXIF 时返回空字符串，不要自动添加 `SHOT ON FRAME.OS` 等品牌文案
+- **EXIF 解析**: `src/utils/exifReader.js` 通过本地 classic worker 加载打包的 `exif-js`，不要依赖全局 CDN 注入；无 EXIF 时返回空字符串，不要自动添加 `SHOT ON FRAME.OS` 等品牌文案
 - **模板可接收图片上下文**: `CanvasPreview` 会向模板传入 `imageDimensions` 和 `extractedColors`，用于自动横竖屏和主色渲染；旧模板可忽略这些 prop
 - **新模板移动端预览规范**: 新增模板必须适配 `config.fitPreview` 的预览容器，移动端要按当前预览框实际宽高等比缩小，保证完整成片始终可见；不要用 `window.innerHeight` / viewport 估算模板尺寸导致内容超出上方预览框
 - **新模板尺寸计算**: 若模板需要动态计算预览尺寸，应读取实际预览容器尺寸（例如通过根节点父级或 `ResizeObserver`），用 `min(containerWidth, containerHeight * aspectRatio)` 之类的方式计算宽度；导出尺寸仍通过 `data-export-base-width` / `data-export-base-height` 或模板自己的导出逻辑控制
 - **模板可隐藏通用控件**: `config.hiddenBaseControls` 支持隐藏 `padding` / `bgColor` / `textColor` / `textContent` / `fontSize`，用于保持模板独立控制面板
-- **模板市场发布状态**: `config.visibility` 控制市场展示位置，`public` 只显示在 `/`，`hidden` 只显示在 `/hide`；当前正式市场只保留 PaletteCard
+- **模板市场发布状态**: `config.visibility` 控制市场展示位置，`public` 只显示在 `/`，`hidden` 只显示在 `/hide`；当前正式市场包含 SwipeCollage、SocialCanvas、FilmRoll、PaletteCard 和 CameraPrint
 - **模板说明弹窗**: `config.description` 和 `config.capabilities` 会显示在模板卡片右上角感叹号弹窗中；点击感叹号不能触发模板跳转
 - **隐藏市场返回路径**: 从 `/hide` 进入模板编辑器会把返回路径写入 route state，控制面板返回按钮应回到 `/hide`
 - **智能色板目标字段**: `config.colorPaletteSetting` 指定提取色板点击后写入的 setting key；PaletteCard 使用 `paletteColor`

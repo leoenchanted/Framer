@@ -1,30 +1,29 @@
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@500;700&family=Playfair+Display:wght@600;800&family=Share+Tech+Mono&family=Space+Grotesk:wght@400;500;700&display=swap');
 
 :root {
-  --bg-main: #eee5d6;
-  --surface: #fff9ec;
-  --surface-raised: #fffdf5;
-  --paper-muted: #e4d8c5;
-  --paper-rule: rgba(0, 0, 0, 0.12);
-  --text-dark: #000000;
-  --text-muted: #4f4a42;
+  --bg-main: #f4f2ea;
+  --surface: #efede3;
+  --surface-raised: #faf9f3;
+  --paper-muted: #dedbcf;
+  --paper-rule: #b6b4a7;
+  --text-dark: #23241f;
+  --text-muted: #5a5c50;
   --nothing-red: #ff2a2a;
   --accent-red: #ff2a2a;
-  --accent-blue: #2458ff;
-  --accent-yellow: #ffd84d;
-  --border-thick: 2px;
-  --border-medium: 2px;
-  --radius-large: 10px;
-  --radius-md: 4px;
-  --shadow-hard: 0 18px 34px rgba(0, 0, 0, 0.18);
-  --shadow-soft: 0 8px 18px rgba(0, 0, 0, 0.14);
-  --shadow-line: 0 1px 0 rgba(0, 0, 0, 0.22);
-  --font-display: 'Playfair Display', 'Noto Serif SC', serif;
-  --font-ui: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  --accent-blue: #324c80;
+  --accent-yellow: #e1d6a0;
+  --border-thick: 1px;
+  --border-medium: 1px;
+  --radius-large: 0;
+  --radius-md: 0;
+  --shadow-hard: 0 2px 4px #302d2012;
+  --shadow-soft: 0 2px 3px #302d2010;
+  --shadow-line: 0 1px 0 #302d2018;
+  --font-display: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  --font-ui: 'Space Grotesk', 'PingFang SC', 'Noto Sans SC', sans-serif;
   --font-mono: 'Share Tech Mono', 'Courier New', monospace;
-  --transition-snap: all 0.14s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  --transition-snap: all 0.17s ease;
 }
-
 * {
   box-sizing: border-box;
   margin: 0;
@@ -34,16 +33,11 @@
 body {
   font-family: var(--font-ui);
   background-color: var(--bg-main);
-  background-image:
-    linear-gradient(90deg, transparent 0, transparent calc(100% - 1px), var(--paper-rule) calc(100% - 1px)),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0.45) 1px, transparent 1px, transparent 28px),
-    radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1px);
-  background-size: 72px 72px, 100% 28px, 18px 18px;
   color: var(--text-dark);
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  padding: 30px;
+  padding: clamp(16px, 2vw, 30px) clamp(20px, 4.5vw, 86px);
 }
 
 @media (max-width: 767px) {
@@ -59,7 +53,7 @@ body {
 }
 
 #root {
-  min-height: 100vh;
+  min-height: calc(100svh - 50px);
   display: flex;
   flex-direction: column;
 }
@@ -69,7 +63,9 @@ button {
   cursor: pointer;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
@@ -81,4 +77,23 @@ a {
 img {
   max-width: 100%;
   display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

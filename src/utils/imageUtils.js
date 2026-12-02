@@ -2,7 +2,7 @@ export function createBlobUrl(file) {
   return URL.createObjectURL(file);
 }
 
-export function getImageDimensionsFromUrl(src, timeoutMs = 8000) {
+export function loadImageFromUrl(src, timeoutMs = 8000) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     let timeoutId;
@@ -15,7 +15,7 @@ export function getImageDimensionsFromUrl(src, timeoutMs = 8000) {
 
     img.onload = () => {
       cleanup();
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      resolve(img);
     };
 
     img.onerror = () => {
@@ -34,4 +34,9 @@ export function getImageDimensionsFromUrl(src, timeoutMs = 8000) {
 
 export function revokeBlobUrl(url) {
   if (url) URL.revokeObjectURL(url);
+}
+
+export async function getImageDimensionsFromUrl(src, timeoutMs) {
+  const image = await loadImageFromUrl(src, timeoutMs);
+  return { width: image.naturalWidth, height: image.naturalHeight };
 }

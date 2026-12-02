@@ -1,99 +1,67 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useEditor } from '../../context/EditorContext.jsx';
 import Dialog from '../../components/ui/Dialog.jsx';
+import TemplateSample from './TemplateSample.jsx';
 import styles from './TemplateCard.module.css';
 
-export default function TemplateCard({ template, marketMode = 'public' }) {
-  const navigate = useNavigate();
+const captions = {
+  'swipe-collage': '把一幅连续构图切成可左右滑动的轮播图。',
+  'social-canvas': '保留完整原片，用相纸留白适配发布画幅。',
+  'film-roll': '将多张照片串成一卷 135 或 120 胶片。',
+  'palette-card': '取一抹画面主色，与照片并排装帧。',
+  'camera-print': '把原片、实体机身与拍摄参数印在一起。',
+};
+export default function TemplateCard({ template, marketMode }) {
   const { dispatch } = useEditor();
-  const [showInfo, setShowInfo] = useState(false);
-
-  function handleClick() {
-    dispatch({
-      type: 'SELECT_TEMPLATE',
-      payload: {
-        templateId: template.id,
-        defaultSettings: template.defaultSettings,
-      },
-    });
-    navigate(`/edit/${template.id}`, {
-      state: { returnTo: marketMode === 'hidden' ? '/hide' : '/' },
-    });
-  }
-
-  function openInfo(e) {
-    e.stopPropagation();
-    setShowInfo(true);
-  }
-
-  function closeInfo() {
-    setShowInfo(false);
-  }
-
-  const { thumbnailStyle } = template;
-  const capabilities = template.capabilities || [];
-
+  const [info, setInfo] = useState(false);
   return (
-    <>
-      <div className={styles.card} onClick={handleClick}>
-        <button
-          type="button"
-          className={styles.infoButton}
-          onClick={openInfo}
-          aria-label={`查看 ${template.name} 的模板说明`}
-          title="查看模板说明"
-        >
-          !
-        </button>
-        {marketMode === 'hidden' && <span className={styles.hiddenFlag}>TESTING</span>}
+    <article className={styles.card}>
+      <Link
+        to={'/edit/' + template.id}
+        state={{ returnTo: marketMode === 'hidden' ? '/hide' : '/' }}
+        onClick={() =>
+          dispatch({
+            type: 'SELECT_TEMPLATE',
+            payload: { templateId: template.id, defaultSettings: template.defaultSettings },
+          })
+        }
+      >
         <div className={styles.preview}>
-          <div
-            className={styles.mock}
-            style={{
-              backgroundColor: thumbnailStyle.bgColor || '#ffffff',
-              borderColor: thumbnailStyle.textColor || '#000000',
-            }}
-          >
-            <div className={styles.mockImg} />
-            <div
-              className={styles.mockMeta}
-              style={{
-                color: thumbnailStyle.textColor || '#000000',
-                borderTopColor: thumbnailStyle.textColor
-                  ? thumbnailStyle.textColor + '44'
-                  : '#999',
-              }}
-            >
-              PREVIEW // TEMPLATE_{template.id.toUpperCase()}
-            </div>
-          </div>
+          <TemplateSample id={template.id} paper={template.thumbnailStyle.bgColor} />
         </div>
         <div className={styles.info}>
-          <h3 className={styles.name}>{template.name}</h3>
           <span className={styles.tag}>{template.tag}</span>
+          <h3>
+            {template.name}
+            <span aria-hidden="true">↗</span>
+          </h3>
+          <p>{captions[template.id] || template.description}</p>
         </div>
-      </div>
-
-      <Dialog open={showInfo} onClose={closeInfo}>
+      </Link>
+      <button
+        type="button"
+        className={styles.infoButton}
+        onClick={() => setInfo(true)}
+        aria-label={'查看 ' + template.name + ' 的模板说明'}
+      >
+        !
+      </button>
+      <Dialog open={info} onClose={() => setInfo(false)} label={template.name + '说明'}>
         <div className={styles.dialogHeader}>
-          <span className={styles.dialogTag}>{template.tag}</span>
-          <button type="button" className={styles.closeButton} onClick={closeInfo}>
+          <small>{template.tag}</small>
+          <button aria-label="关闭说明" onClick={() => setInfo(false)}>
             ×
           </button>
         </div>
-        <h3 className={styles.dialogTitle}>{template.name}</h3>
-        <p className={styles.dialogText}>
-          {template.description || '这个模板还在测试中，等待补充具体效果说明。'}
-        </p>
-        {capabilities.length > 0 && (
-          <ul className={styles.capabilityList}>
-            {capabilities.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        )}
+        <h2>{template.name}</h2>
+        <p className={styles.dialogText}>{template.description}</p>
+        <ul className={styles.capabilityList}>
+          {template.capabilities.map(item => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       </Dialog>
-    </>
+    </article>
   );
 }

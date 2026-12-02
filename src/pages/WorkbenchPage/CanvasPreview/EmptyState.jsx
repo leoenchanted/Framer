@@ -1,13 +1,18 @@
+import TemplateSample from '../../MarketPage/TemplateSample.jsx';
 import styles from './EmptyState.module.css';
-
-export default function EmptyState() {
+export default function EmptyState({ template }) {
   return (
     <div className={styles.state}>
-      <span className={styles.icon}>📷</span>
-      <h3 className={styles.title}>工作台就绪</h3>
-      <p className={styles.desc}>
-        请在左侧上传照片，系统将实时进行重渲染与高级色彩映射
+      <div className={styles.sample}>
+        <TemplateSample id={template.id} paper={template.thumbnailStyle.bgColor} />
+      </div>
+      <p>
+        <b>{template.name}</b>
+        <span>版式示例</span>
       </p>
+      <small>
+        {template.emptyHint || '导入照片，预览你的成片。'}
+      </small>
     </div>
   );
 }

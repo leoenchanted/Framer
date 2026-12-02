@@ -2,7 +2,8 @@
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
   grid-template-areas: 'controls preview';
-  gap: 34px;
+  gap: 22px;
+  margin-top: 26px;
   width: 100%;
   align-items: start;
   position: relative;
@@ -37,7 +38,8 @@
 @media (max-width: 767px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(230px, 42svh, 350px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 42%) minmax(0, 1fr);
+    margin-top:12px;
     grid-template-areas:
       'preview'
       'controls';

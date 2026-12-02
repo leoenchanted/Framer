@@ -1,226 +1,86 @@
 .card {
-  background: var(--surface-raised);
-  border: var(--border-thick) solid var(--text-dark);
-  border-radius: 0;
-  box-shadow: var(--shadow-hard);
-  cursor: pointer;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: var(--transition-snap);
   position: relative;
+  min-width: 0;
 }
-
+.card > a {
+  display: block;
+}
+.preview {
+  aspect-ratio: 1.95;
+  border: 1px solid #403e35;
+  overflow: hidden;
+}
+.preview > div {
+  transition: transform 0.3s ease;
+}
+.card > a:hover .preview > div {
+  transform: scale(1.035);
+}
+.info {
+  padding: 12px 1px 4px;
+}
+.tag,
+.dialogHeader small {
+  font: 10px var(--font-mono);
+  letter-spacing: 0.13em;
+  color: #595a4e;
+}
+.info h3 {
+  font: 700 clamp(20px, 1.75vw, 27px) / 1.25 var(--font-display);
+  margin: 4px 0;
+}
+.info h3 span {
+  float: right;
+  font: 20px var(--font-ui);
+  transition: transform 0.2s;
+}
+.card > a:hover h3 span {
+  transform: translate(2px, -2px);
+}
+.info p,
+.dialogText,
+.capabilityList {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
 .infoButton {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
+  top: 8px;
+  right: 8px;
+  border: 0;
+  background: transparent;
   width: 34px;
   height: 34px;
-  border: 2px solid var(--text-dark);
-  border-radius: 0;
-  background: var(--accent-red);
-  color: var(--surface);
-  box-shadow: var(--shadow-soft);
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: help;
-  transition: var(--transition-snap);
+  font: bold italic 12px Georgia;
+  isolation: isolate;
+  color: #27271e;
 }
-
-.infoButton:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-hard);
-}
-
-.infoButton:active {
-  transform: translateY(1px);
-  box-shadow: none;
-}
-
-.hiddenFlag {
+.infoButton::before {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  z-index: 2;
-  padding: 5px 8px;
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-  background: var(--accent-yellow);
-  color: var(--text-dark);
-  box-shadow: var(--shadow-line);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  content: '';
+  z-index: -1;
+  inset: 7px;
+  background: #f8f4e8;
+  border: 1px solid #514d43;
+  border-radius: 50%;
 }
-
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-hard);
-}
-
-.card:active {
-  transform: translateY(1px);
-  box-shadow: var(--shadow-soft);
-}
-
-.preview {
-  height: 260px;
-  background-color: var(--paper-muted);
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.10),
-    rgba(0, 0, 0, 0.10) 1px,
-    transparent 1px,
-    transparent 18px
-  );
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  border-bottom: var(--border-thick) solid var(--text-dark);
-}
-
-.mock {
-  width: 78%;
-  height: 78%;
-  border: 2px solid var(--text-dark);
-  box-shadow: var(--shadow-soft);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px;
-  border-radius: 0;
-  background: var(--surface);
-}
-
-.mockImg {
-  width: 100%;
-  flex: 1;
-  background: #c9c0af;
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-}
-
-.mockMeta {
-  height: 20px;
-  border-top: 1px dashed #999;
-  display: flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 8px;
-  color: #333;
-  overflow: hidden;
-  margin-top: 8px;
-  padding-top: 6px;
-}
-
-.info {
-  padding: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--surface-raised);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  gap: 14px;
-}
-
-.name {
-  font-family: var(--font-display);
-  font-size: 25px;
-  font-weight: 700;
-  line-height: 0.95;
-}
-
-.tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  background: var(--text-dark);
-  color: var(--surface);
-  padding: 4px 8px;
-  border-radius: 0;
-  white-space: nowrap;
-}
-
 .dialogHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 15px;
 }
-
-.dialogTag {
-  padding: 5px 8px;
-  border-radius: 0;
-  background: var(--text-dark);
-  color: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+.dialogHeader button {
+  height: 34px;
+  width: 34px;
+  border: 1px solid #666;
+  background: transparent;
+  font-size: 20px;
 }
-
-.closeButton {
-  width: 32px;
-  height: 32px;
-  border: 2px solid var(--text-dark);
-  border-radius: 0;
-  background: var(--surface);
-  color: var(--text-dark);
-  box-shadow: var(--shadow-soft);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.dialogTitle {
-  margin: 0 0 12px;
-  font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1.05;
-}
-
 .dialogText {
-  margin: 0;
-  color: var(--text-dark);
-  font-size: 15px;
-  line-height: 1.6;
+  margin: 10px 0;
 }
-
 .capabilityList {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.capabilityList li {
-  padding: 10px 12px;
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-  background: var(--surface);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-@media (max-width: 767px) {
-  .preview {
-    height: 220px;
-    padding: 16px;
-  }
-
-  .info {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .name {
-    font-size: 24px;
-  }
+  padding-left: 18px;
 }

@@ -22,19 +22,15 @@ Object.entries(configModules).forEach(([configPath, mod]) => {
   const exportKey = `${dir}/export.js`;
 
   registry.push({
-    id: config.id,
-    name: config.name,
-    tag: config.tag,
+    ...config,
     description: config.description || '',
     capabilities: config.capabilities || [],
     visibility: config.visibility || 'hidden',
-    thumbnailStyle: config.thumbnailStyle,
-    defaultSettings: config.defaultSettings,
     hiddenBaseControls: config.hiddenBaseControls || [],
-    colorPaletteSetting: config.colorPaletteSetting,
     fitPreview: config.fitPreview || false,
     Component: lazy(templateComponents[componentKey]),
     Controls: lazy(templateComponents[controlsKey] || (() => Promise.resolve({ default: () => null }))),
+    outputCount: exportModules[exportKey]?.outputCount,
     exportCanvas: exportModules[exportKey]?.default || null,
   });
 });

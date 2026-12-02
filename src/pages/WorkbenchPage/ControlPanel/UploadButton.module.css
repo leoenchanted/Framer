@@ -1,58 +1,98 @@
+.upload {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
 .trigger {
-  width: 100%;
-  padding: 16px;
-  border: 2px solid var(--text-dark);
-  border-radius: 0;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: var(--transition-snap);
+  padding: 14px 16px;
+  border: 1px dashed #74766a;
+  color: var(--text-dark);
+  background: #efeee6;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 10px;
-  background: var(--surface-raised);
-  color: var(--text-dark);
+  gap: 14px;
+  text-align: left;
+  transition: background 0.18s;
 }
-
-.trigger:hover {
-  background: var(--accent-yellow);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-soft);
+.trigger:hover,
+.trigger[data-drag='true'] {
+  background: #e1e4d5;
+  border-color: var(--text-dark);
 }
-
-.trigger:active {
-  transform: translateY(1px);
-  box-shadow: none;
-}
-
-.trigger input[type='file'] {
-  display: none;
-}
-
-.status,
-.error {
-  width: 100%;
-  margin-top: -8px;
-  padding: 10px 12px;
-  border: 1px solid var(--text-dark);
-  border-radius: 0;
-  box-shadow: var(--shadow-line);
-  font-family: var(--font-mono);
+.trigger small {
+  display: block;
   font-size: 12px;
-  font-weight: 700;
-  line-height: 1.35;
+  color: var(--text-muted);
+  margin-top: 3px;
 }
-
-.status {
-  background: var(--accent-yellow);
-  color: var(--text-dark);
+.plus {
+  font: 26px var(--font-mono);
 }
-
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 12px var(--font-mono);
+}
+.queue {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.queue button {
+  flex: 0 0 56px;
+  height: 52px;
+  border: 2px solid transparent;
+  padding: 2px;
+  background: transparent;
+  position: relative;
+}
+.queue button[aria-pressed='true'] {
+  border-color: var(--accent-red);
+}
+.queue img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.queue span {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  background: #23251e;
+  color: white;
+  padding: 1px 3px;
+  font: 10px var(--font-mono);
+}
+.tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tools button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #c0bbae;
+  min-height: 34px;
+  font-size: 12px;
+  padding: 4px 9px;
+}
+.tools button:last-child {
+  margin-left: auto;
+}
 .error {
-  background: var(--nothing-red);
-  color: #ffffff;
+  color: #a91f19;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.demo {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 5px 0;
+  font: 12px var(--font-ui);
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

@@ -1,0 +1,126 @@
+.count {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+}
+.count button,
+.transform button {
+  background: var(--surface-raised);
+  border: 1px solid var(--paper-rule);
+  color: var(--text-dark);
+}
+.count button {
+  font: 20px var(--font-mono);
+}
+.count select {
+  text-align: center;
+  border-inline: 0;
+}
+.spec {
+  font: 12px/1.65 var(--font-mono);
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+.pages {
+  margin-top: 10px;
+}
+.transform > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.transform button {
+  flex: none;
+  padding: 7px;
+  font-size: 12px;
+}
+.transform {
+  padding: 8px 0 !important;
+  border-block: 1px solid var(--paper-rule) !important;
+}
+.transform label + label {
+  margin-top: 6px;
+}
+.transform .resetRow,
+.textActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.textActions {
+  margin-bottom: 8px;
+}
+.textForm {
+  display: grid;
+  gap: 15px;
+}
+.textForm h2 {
+  font-family: var(--font-display);
+  font-size: 25px;
+}
+.textForm label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.textForm textarea,
+.textForm select,
+.textForm input[type='color'] {
+  padding: 8px;
+  border: 1px solid var(--paper-rule);
+  color: var(--text-dark);
+  background: var(--surface-raised);
+  min-width: 0;
+  width: 100%;
+}
+.textForm textarea {
+  resize: vertical;
+  min-height: 90px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.textForm input[type='color'] {
+  min-height: 36px;
+  padding: 2px;
+}
+.textForm input[type='range'] {
+  accent-color: var(--accent-red);
+}
+.fontRow {
+  display: grid;
+  grid-template-columns: 1fr 85px;
+  gap: 10px;
+}
+.textForm fieldset {
+  border: 0;
+}
+.textForm legend {
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.segment,
+.dialogActions {
+  display: flex;
+  gap: 5px;
+}
+.segment button,
+.dialogActions button {
+  min-height: 36px;
+  padding: 6px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--paper-rule);
+  color: var(--text-dark);
+}
+.segment button[aria-pressed='true'],
+.dialogActions button[type='submit'] {
+  background: var(--text-dark);
+  border-color: var(--text-dark);
+  color: white;
+}
+.dialogActions {
+  justify-content: flex-end;
+  margin-top: 4px;
+}

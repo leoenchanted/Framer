@@ -184,3 +184,9 @@ function constrainSize(size, { minWidth = MIN_EXPORT_WIDTH, maxLongEdge = MAX_EX
     height: Math.max(1, Math.round(size.height * scale)),
   };
 }
+
+export function palettePreviewWidth(layout, bounds) {
+  const ratio = layout.actualAspect.width / layout.actualAspect.height;
+  return Math.max(1, Math.min(layout.orientation === 'portrait' ? 760 : 980,
+    Math.floor(Math.min(bounds.width, bounds.height * ratio))));
+}

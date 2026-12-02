@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getReadableTextColor } from '../../utils/colorContrast.js';
-import { getPaletteCardLayout } from './paletteCardLayout.js';
+import { getPaletteCardLayout, palettePreviewWidth } from './paletteCardLayout.js';
 import styles from './PaletteCard.module.css';
 
 const fontPresets = {
@@ -214,11 +214,7 @@ const PaletteCard = forwardRef(function PaletteCard(
     cardTextColorMode === 'custom' ? cardTextColor : getReadableTextColor(color);
   const title = cardTitle || '';
   const actualRatio = actualAspect.width / actualAspect.height;
-  const previewMaxWidth = Math.floor(
-    Math.min(previewBounds.width, previewBounds.height * actualRatio)
-  );
-  const maxFrameWidth = orientation === 'portrait' ? 760 : 980;
-  const frameWidth = Math.max(1, Math.min(maxFrameWidth, previewMaxWidth));
+  const frameWidth = palettePreviewWidth(layoutConfig, previewBounds);
   const paneDimensions = getPaneDimensions({ frameWidth, actualRatio, isVerticalLayout });
   const typography = useMemo(
     () => getTypographyVars({
