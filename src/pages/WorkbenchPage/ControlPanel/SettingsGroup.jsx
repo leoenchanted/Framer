@@ -1,10 +1,8 @@
-import styles from './SettingsGroup.module.css';
-
 export default function SettingsGroup({ label, children }) {
   return (
-    <div className={styles.group}>
-      <label className={styles.label}>{label}</label>
+    <fieldset className="insp-section">
+      <legend className="insp-label">{label}</legend>
       {children}
-    </div>
+    </fieldset>
   );
 }

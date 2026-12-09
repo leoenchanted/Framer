@@ -1,23 +1,23 @@
 .btn {
-  min-height: 38px;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 13px;
-  border: 1px solid var(--line-dark);
-  background: #ffffff;
-  color: var(--ink-2);
-  font-size: 9.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.18s ease;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--btn-ghost-bg);
+  color: var(--text-muted);
+  font-size: 12px;
+  transition: all .18s ease;
 }
-
-.btn:hover:not(:disabled) { border-color: var(--ink); }
-.btn:active:not(:disabled) { transform: translateY(1px); }
-.dark { border-color: var(--ink); background: var(--ink); color: #ffffff; box-shadow: 5px 5px 0 rgba(48, 92, 255, 0.14); }
-.dark:hover:not(:disabled) { border-color: var(--ink); background: var(--ink-2); box-shadow: 7px 7px 0 rgba(48, 92, 255, 0.16); transform: translate(-1px, -1px); }
+.btn:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
+.dark, .dark:hover:not(:disabled) {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-bg);
+  font-weight: 500;
+}
 .upload { width: 100%; }
-.back { min-height: 34px; padding: 0 10px; background: #ffffff; box-shadow: none; }
-.small { min-height: 30px; padding: 0 9px; font-size: 8.5px; }
+.small { min-height: 32px; padding-inline: 9px; }

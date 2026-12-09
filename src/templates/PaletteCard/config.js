@@ -3,9 +3,11 @@ const config = {
   name: '主色吸取卡片',
   tag: 'PALETTE CARD',
   batch: true,
+  hidePalette: true,
   order: 0,
   visibility: 'public',
-  description: '自动提取照片主色，生成一半照片、一半色卡的视觉研究卡片。适合做摄影配色归档、社媒封面、作品集色彩页。',
+  description:
+    '自动提取照片主色，生成一半照片、一半色卡的视觉研究卡片。适合做摄影配色归档、社媒封面、作品集色彩页。',
   capabilities: [
     '上传照片后自动提取画面主色并同步到色卡',
     '自动比例按原图像素生成同尺寸色卡，非自动比例支持裁切取景',

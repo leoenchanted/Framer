@@ -29,3 +29,10 @@
   max-width: 90%;
   word-break: break-word;
 }
+
+.dateStamp {
+  text-align: right;
+  color: #aa4924;
+  font: 600 18px 'Share Tech Mono', monospace;
+  margin-top: 12px;
+}

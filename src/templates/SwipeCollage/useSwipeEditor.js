@@ -54,6 +54,7 @@ export function useSwipeEditor() {
     setPose,
     saveText,
     removeText,
+    resetLayout: () => edit(current => (current === emptyArtwork ? current : emptyArtwork)),
     canUndo: Boolean(history?.past.length),
     canRedo: Boolean(history?.future.length),
     undo,

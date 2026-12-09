@@ -7,13 +7,13 @@ import RangeSlider from '../../components/ui/RangeSlider.jsx';
 import CropDialog from '../../features/crop/CropDialog.jsx';
 import { getReadableTextColor } from '../../utils/colorContrast.js';
 import { getPaletteCardLayout } from './paletteCardLayout.js';
-import styles from './PaletteCardControls.module.css';
+import StudioSwatches from '../../components/ui/StudioSwatches.jsx';
 
 const fontOptions = [
+  { value: 'serifCn', label: '宋体' },
   { value: 'poster', label: '海报' },
   { value: 'editorial', label: '杂志' },
   { value: 'brutal', label: '硬核' },
-  { value: 'serifCn', label: '宋体' },
 ];
 
 const titleSizePresets = [
@@ -118,8 +118,8 @@ export default function PaletteCardControls({
   }
 
   function setAspectPreset(value) {
-    if (value === 'auto') {
-      onSettingChange('aspectPreset', 'auto');
+    if (value === 'auto' || !imageSrc) {
+      onSettingChange('aspectPreset', value);
       return;
     }
 
@@ -156,24 +156,88 @@ export default function PaletteCardControls({
     onSettingChange('photoPosition', getFlowPosition(flowMode, !flowReversed));
   }
 
+  const swatches = extractedColors.length
+    ? extractedColors
+    : ['#A65A3E', '#2D3A4B', '#D99B72', '#4E5D6C', '#1D2228'];
+  const toggle = (label, enabled, change) => (
+    <div className="insp-row">
+      <span>{label}</span>
+      <button
+        type="button"
+        className={'switch' + (enabled ? ' on' : '')}
+        role="switch"
+        aria-label={label}
+        aria-checked={enabled}
+        onClick={change}
+      />
+    </div>
+  );
   return (
     <>
-      <SettingsGroup label="色卡主色 (Palette Color)">
-        <ColorPicker
+      <SettingsGroup
+        label={
+          <>
+            <span>主色提取</span>
+            <output className="tabular-nums">{paletteColor.toUpperCase()}</output>
+          </>
+        }
+      >
+        <StudioSwatches
+          label="色卡主色"
+          colors={swatches}
           value={paletteColor}
           onChange={updatePaletteColor}
         />
       </SettingsGroup>
 
-      <SettingsGroup label="色卡文字颜色 (Card Text)">
-        <ColorPicker
-          value={cardTextColor}
-          onChange={updateCardTextColor}
+      <SettingsGroup label="居中文字">
+        <Input
+          aria-label="居中文字"
+          value={settings.cardTitle || ''}
+          onChange={value => onSettingChange('cardTitle', value)}
+          placeholder="留空不显示文字"
         />
-        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <div className="insp-grid-2">
+          {fontOptions.map(option => (
+            <Button
+              key={option.value}
+              variant={settings.fontPreset === option.value ? 'dark' : 'default'}
+              aria-pressed={settings.fontPreset === option.value}
+              onClick={() => onSettingChange('fontPreset', option.value)}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+        <div className="insp-row">
+          <span className="insp-label">字号</span>
+          <RangeSlider
+            label="标题字号"
+            value={titleFontSizePx}
+            min={24}
+            max={220}
+            step={1}
+            onChange={value => onSettingChange('titleFontSizePx', value)}
+          />
+        </div>
+        <div className="insp-grid-3">
+          {titleSizePresets.map(option => (
+            <Button
+              key={option.value}
+              variant={titleFontSizePx === option.value ? 'dark' : 'default'}
+              onClick={() => onSettingChange('titleFontSizePx', option.value)}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+        {toggle('自动防溢出', settings.autoFitText !== false, () =>
+          onSettingChange('autoFitText', settings.autoFitText === false)
+        )}
+        <div className="insp-row">
+          <ColorPicker label="色卡文字颜色" value={cardTextColor} onChange={updateCardTextColor} />
           <Button
-            variant={(settings.cardTextColorMode || 'auto') === 'auto' ? 'dark' : 'default'}
-            className="small"
+            variant={settings.cardTextColorMode === 'custom' ? 'default' : 'dark'}
             onClick={resetAutoTextColor}
           >
             自动对比
@@ -181,84 +245,80 @@ export default function PaletteCardControls({
         </div>
       </SettingsGroup>
 
-      <SettingsGroup label="中间文字 (Center Text)">
-        <Input
-          value={settings.cardTitle || ''}
-          onChange={(v) => onSettingChange('cardTitle', v)}
-          placeholder="留空不显示文字"
-        />
-      </SettingsGroup>
-
-      <SettingsGroup label="艺术字体 (Display Font)">
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {fontOptions.map((option) => (
+      <SettingsGroup
+        label={
+          <>
+            <span>画幅与布局</span>
+            <output className="tabular-nums">{layout.actualAspectLabel}</output>
+          </>
+        }
+      >
+        <div className="insp-grid-3">
+          {aspectOptions.map(option => (
             <Button
               key={option.value}
-              variant={settings.fontPreset === option.value ? 'dark' : 'default'}
-              className="small"
-              onClick={() => onSettingChange('fontPreset', option.value)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup label={`画幅比例 (Aspect ${layout.actualAspectLabel})`}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {aspectOptions.map((option) => (
-            <Button
-              key={option.value}
-              variant={(settings.aspectPreset || 'auto') === option.value ? 'dark' : 'default'}
-              className="small"
+              variant={settings.aspectPreset === option.value ? 'dark' : 'default'}
+              aria-pressed={settings.aspectPreset === option.value}
               onClick={() => setAspectPreset(option.value)}
             >
               {option.label}
             </Button>
           ))}
         </div>
-      </SettingsGroup>
-
-      <SettingsGroup label="照片 / 色卡方向 (Layout)">
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="insp-grid-2">
           <Button
             variant={flowMode === 'horizontal' ? 'dark' : 'default'}
-            className="small"
             onClick={() => updateFlowMode('horizontal')}
           >
-            左右
+            左右排布
           </Button>
           <Button
             variant={flowMode === 'vertical' ? 'dark' : 'default'}
-            className="small"
             onClick={() => updateFlowMode('vertical')}
           >
-            上下
-          </Button>
-          <Button
-            variant={flowReversed ? 'dark' : 'default'}
-            className="small"
-            onClick={toggleFlowReverse}
-          >
-            反转
+            上下排布
           </Button>
         </div>
+        {toggle('反转位置', flowReversed, toggleFlowReverse)}
+        <button
+          type="button"
+          className="btn-ghost crop-trigger"
+          data-cursor="magnet"
+          onClick={() => openCropDialog()}
+          disabled={!imageSrc}
+        >
+          交互裁切取景
+        </button>
+        {!isAutoAspect && (
+          <output className="tabular-nums crop-summary">
+            X {cropX} / Y {cropY} / Z {Number(cropZoom).toFixed(2)}
+          </output>
+        )}
       </SettingsGroup>
 
-      {!isAutoAspect && (
-        <SettingsGroup label="照片裁切 (Crop Area)">
-          <div className={styles.cropSummary}>
-            <span>{layout.actualAspectLabel}</span>
-            <span>X {cropX} / Y {cropY} / Z {Number(cropZoom).toFixed(2)}</span>
-          </div>
-          <Button
-            variant="default"
-            onClick={() => openCropDialog(settings.aspectPreset || '4:3')}
-          >
-            打开裁切窗口
-          </Button>
-        </SettingsGroup>
-      )}
+      <SettingsGroup label="外框与分割线">
+        {toggle('外框留白', showFrameBorder, () =>
+          onSettingChange('showFrameBorder', !showFrameBorder)
+        )}
+        {toggle('中缝分割线', showDivider, () => onSettingChange('showDivider', !showDivider))}
+        {(showFrameBorder || showDivider) && (
+          <>
+            <RangeSlider
+              label="外框宽度"
+              value={frameBorderWidth}
+              min={0}
+              max={24}
+              step={1}
+              onChange={value => onSettingChange('frameBorderWidth', value)}
+            />
+            <ColorPicker
+              label="外框颜色"
+              value={frameBorderColor}
+              onChange={value => onSettingChange('frameBorderColor', value)}
+            />
+          </>
+        )}
+      </SettingsGroup>
 
       <CropDialog
         open={cropDialogOpen}
@@ -270,89 +330,6 @@ export default function PaletteCardControls({
         value={cropDialogValue}
         getPaneRatio={getCropPaneRatio}
       />
-
-      <SettingsGroup label={`标题字号 (Title Size ${titleFontSizePx}px)`}>
-        <RangeSlider
-          value={titleFontSizePx}
-          min={24}
-          max={220}
-          step={1}
-          onChange={(v) => onSettingChange('titleFontSizePx', v)}
-        />
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {titleSizePresets.map((option) => (
-            <Button
-              key={option.value}
-              variant={titleFontSizePx === option.value ? 'dark' : 'default'}
-              className="small"
-              onClick={() => onSettingChange('titleFontSizePx', option.value)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
-        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-          <Button
-            variant={settings.autoFitText !== false ? 'dark' : 'default'}
-            className="small"
-            onClick={() => onSettingChange('autoFitText', settings.autoFitText === false)}
-          >
-            自动防溢出
-          </Button>
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup label="外框 (Frame Border)">
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-          <Button
-            variant={showFrameBorder ? 'dark' : 'default'}
-            className="small"
-            onClick={() => onSettingChange('showFrameBorder', true)}
-          >
-            显示
-          </Button>
-          <Button
-            variant={!showFrameBorder ? 'dark' : 'default'}
-            className="small"
-            onClick={() => onSettingChange('showFrameBorder', false)}
-          >
-            隐藏
-          </Button>
-        </div>
-        <RangeSlider
-          value={frameBorderWidth}
-          min={0}
-          max={24}
-          step={1}
-          onChange={(v) => onSettingChange('frameBorderWidth', v)}
-        />
-        <div style={{ marginTop: 12 }}>
-          <ColorPicker
-            value={frameBorderColor}
-            onChange={(v) => onSettingChange('frameBorderColor', v)}
-          />
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup label="分割线 (Divider)">
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Button
-            variant={showDivider ? 'dark' : 'default'}
-            className="small"
-            onClick={() => onSettingChange('showDivider', true)}
-          >
-            显示
-          </Button>
-          <Button
-            variant={!showDivider ? 'dark' : 'default'}
-            className="small"
-            onClick={() => onSettingChange('showDivider', false)}
-          >
-            隐藏
-          </Button>
-        </div>
-      </SettingsGroup>
-
     </>
   );
 }

@@ -1,9 +1,6 @@
-import { filmMetrics } from './filmLayout.js';
 import styles from '../../components/print/PrintControls.module.css';
 
-export default function FilmRollControls({ photos, settings, onSettingChange: update }) {
-  const { pages } = filmMetrics(photos.length, settings);
-  const index = Math.min(pages - 1, settings.sliceIndex);
+export default function FilmRollControls({ settings, onSettingChange: update }) {
   const options = (key, title, values) => (
     <fieldset>
       <legend>{title}</legend>
@@ -34,26 +31,12 @@ export default function FilmRollControls({ photos, settings, onSettingChange: up
         ['grid', '网格长图'],
         ['slices', '连续切片'],
       ])}
-      {settings.layout === 'slices' && (
-        <>
-          {options(
-            'sliceRatio',
-            '切片比例',
-            ['16:9', '4:3', '3:2', '1:1', '3:4', '9:16'].map(v => [v, v])
-          )}
-          <div className={styles.pager}>
-            <button disabled={index <= 0} onClick={() => update('sliceIndex', index - 1)}>
-              ← 上一片
-            </button>
-            <output>
-              {index + 1} / {pages}
-            </output>
-            <button disabled={index >= pages - 1} onClick={() => update('sliceIndex', index + 1)}>
-              下一片 →
-            </button>
-          </div>
-        </>
-      )}
+      {settings.layout === 'slices' &&
+        options(
+          'sliceRatio',
+          '切片比例',
+          ['16:9', '4:3', '3:2', '1:1', '3:4', '9:16'].map(value => [value, value])
+        )}
       <div className={styles.fields}>
         <label>
           胶卷桶文字

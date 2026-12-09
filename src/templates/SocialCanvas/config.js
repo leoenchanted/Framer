@@ -4,8 +4,10 @@ const config = {
   tag: 'SOCIAL CANVAS',
   visibility: 'public',
   batch: true,
+  hidePalette: true,
   order: 1,
-  description: '把原图完整、等比例地放入指定社媒画幅，空余区域使用纯色背景填充。适合统一小红书、Instagram、朋友圈和短视频封面的版式比例。',
+  description:
+    '把原图完整、等比例地放入指定社媒画幅，空余区域使用纯色背景填充。适合统一小红书、Instagram、朋友圈和短视频封面的版式比例。',
   capabilities: [
     '原图完整显示，不裁切、不拉伸',
     '支持原图 / 3:4 / 4:5 / 1:1 / 9:16 / 16:9 画布比例',

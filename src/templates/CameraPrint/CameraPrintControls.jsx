@@ -1,3 +1,4 @@
+import StudioSwatches from '../../components/ui/StudioSwatches.jsx';
 import { useRef, useEffect, useState } from 'react';
 import { getImageDimensionsFromUrl } from '../../utils/imageUtils.js';
 import { exifFields } from '../../utils/exifReader.js';
@@ -26,8 +27,12 @@ export default function CameraPrintControls({
     const seq = ++run.current;
     let url;
     try {
-      const signature = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-      if (signature.join(',') !== '137,80,78,71,13,10,26,10') throw new Error();
+      const signature = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      const png = signature.slice(0, 8).join(',') === '137,80,78,71,13,10,26,10';
+      const webp =
+        String.fromCharCode(...signature.slice(0, 4)) === 'RIFF' &&
+        String.fromCharCode(...signature.slice(8, 12)) === 'WEBP';
+      if (!png && !webp) throw new Error();
       url = URL.createObjectURL(file);
       const { width, height } = await getImageDimensionsFromUrl(url);
       if (seq !== run.current) {
@@ -46,12 +51,14 @@ export default function CameraPrintControls({
       setError('');
     } catch {
       if (url) URL.revokeObjectURL(url);
-      if (seq === run.current) setError('机身素材需要可解码的 PNG 图片。');
+      if (seq === run.current) setError('机身素材需要可解码的 PNG 或 WebP 图片。');
     }
   }
   function calibrate(i, v) {
     const screen = [...custom.screen];
-    screen[i] = Number(v);
+    const min = i < 2 ? 0 : 1;
+    const max = i < 2 ? 99 : 100 - screen[i - 2];
+    screen[i] = Math.max(min, Math.min(max, Number(v)));
     screen[2] = Math.min(screen[2], 100 - screen[0]);
     screen[3] = Math.min(screen[3], 100 - screen[1]);
     update('customShell', { ...custom, screen });
@@ -81,7 +88,7 @@ export default function CameraPrintControls({
         导入自己的机身 PNG
         <input
           type="file"
-          accept="image/png"
+          accept="image/png,image/webp"
           onChange={e => {
             upload(e.target.files[0]);
             e.target.value = '';
@@ -89,22 +96,22 @@ export default function CameraPrintControls({
         />
       </label>
       {error && <small role="alert">{error}</small>}
-      {custom &&
-        selectedShell.id === 'custom' && (
-          <details open>
-            <summary>校准机背屏幕</summary>
-            <label>
-              匹配品牌
-              <input
-                value={custom.brand}
-                placeholder="例如 Canon"
-                onChange={e =>
-                  update('customShell', { ...custom, brand: e.target.value.trimStart() })
-                }
-              />
-            </label>
-            {['水平位置', '垂直位置', '屏幕宽度', '屏幕高度'].map((s, i) => (
-              <label key={s}>
+      {custom && selectedShell.id === 'custom' && (
+        <details open>
+          <summary>校准机背屏幕</summary>
+          <label>
+            匹配品牌
+            <input
+              value={custom.brand}
+              placeholder="例如 Canon"
+              onChange={e =>
+                update('customShell', { ...custom, brand: e.target.value.trimStart() })
+              }
+            />
+          </label>
+          {['水平位置', '垂直位置', '屏幕宽度', '屏幕高度'].map((s, i) => (
+            <div key={s} className="inspector-calibration-row">
+              <label>
                 {s} · {custom.screen[i]}%
                 <input
                   aria-label={s}
@@ -115,17 +122,27 @@ export default function CameraPrintControls({
                   onChange={e => calibrate(i, e.target.value)}
                 />
               </label>
-            ))}
-          </details>
-        )}
-      <label className={styles.paper}>
-        相纸底色
-        <input
-          type="color"
+              <input
+                type="number"
+                aria-label={s + '数值'}
+                min={i < 2 ? 0 : 1}
+                max={i < 2 ? 99 : 100 - custom.screen[i - 2]}
+                value={custom.screen[i]}
+                onChange={event => calibrate(i, event.target.value)}
+              />
+            </div>
+          ))}
+        </details>
+      )}
+      <fieldset>
+        <legend>相纸底色</legend>
+        <StudioSwatches
+          label="相纸底色"
+          colors={['#F4F1EA', '#FFFFFF', '#16161A', '#EAE4D7']}
           value={settings.paperColor}
-          onChange={e => update('paperColor', e.target.value)}
+          onChange={value => update('paperColor', value)}
         />
-      </label>
+      </fieldset>
       <fieldset disabled={!photo}>
         <legend>当前照片的拍摄参数</legend>
         <small>

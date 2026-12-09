@@ -37,3 +37,13 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+
+.swatchStrip { display: flex; width: 100%; }
+.swatchStrip span {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  flex: 1;
+  min-height: 46px;
+  font: 12px monospace;
+}

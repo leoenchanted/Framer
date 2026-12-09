@@ -21,7 +21,7 @@ const DeviceFrame = forwardRef(function DeviceFrame({ imageSrc, settings }, ref)
       className={styles.root}
       data-template-root
       style={{
-        backgroundColor: bgColor,
+        backgroundColor: settings.darkFrame ? '#202027' : bgColor,
         padding: '60px',
       }}
     >

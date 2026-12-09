@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import styles from './Dialog.module.css';
 
 export default function Dialog({ open, onClose, children, className = '', label = '设置' }) {
   const panel = useRef(null);
@@ -49,14 +48,14 @@ export default function Dialog({ open, onClose, children, className = '', label 
   if (!open) return null;
   return createPortal(
     <div
-      className={styles.overlay}
+      className="modal-backdrop open"
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={panel}
-        className={styles.dialog + ' ' + className}
+        className={'modal-card ' + className}
         role="dialog"
         aria-modal="true"
         aria-label={label}

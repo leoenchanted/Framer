@@ -81,7 +81,8 @@
   width: 100%;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 5px;
 }
 .toolbar {
   display: flex;
@@ -96,16 +97,17 @@
   gap: 7px;
   min-height: 34px;
   color: var(--text-dark);
-  border: 1px solid var(--line-dark);
-  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--btn-ghost-bg);
   padding: 4px 9px;
   font: 600 12px var(--font-ui);
   white-space: nowrap;
 }
 .toolbar button[aria-pressed='true'] {
-  background: var(--ink);
-  color: white;
-  border-color: var(--ink);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-bg);
 }
 .toolbar b {
   font:

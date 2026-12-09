@@ -1,9 +1,18 @@
+import StudioSwatches from '../../components/ui/StudioSwatches.jsx';
+import { useSwipeEditor } from './useSwipeEditor.js';
 import SwipeInspector from './SwipeInspector.jsx';
 import { spreadMetrics, maxScreens, minScreens, screenPresets } from './swipeLayout.js';
 import base from '../../components/print/PrintControls.module.css';
 import styles from './SwipeCollageControls.module.css';
 
-export default function SwipeCollageControls({ photo, photos, settings, onSettingChange: update }) {
+export default function SwipeCollageControls({
+  photo,
+  photos,
+  settings,
+  extractedColors,
+  onSettingChange: update,
+}) {
+  const { resetLayout } = useSwipeEditor();
   const { preset, width, height, count } = spreadMetrics(photos, settings);
   const page = Math.min(count - 1, settings.currentPage);
   function changeCount(value) {
@@ -82,14 +91,21 @@ export default function SwipeCollageControls({ photo, photos, settings, onSettin
           ))}
         </div>
       </fieldset>
-      <label className={base.paper}>
-        画布底色
-        <input
-          type="color"
+      <fieldset>
+        <legend>画布底色</legend>
+        <StudioSwatches
+          label="画布底色"
+          colors={['#FFFFFF', '#F5F4F0', '#141418', ...extractedColors.slice(0, 3)]}
           value={settings.canvasColor}
-          onChange={e => update('canvasColor', e.target.value)}
+          onChange={value => update('canvasColor', value)}
         />
-      </label>
+      </fieldset>
+      <fieldset>
+        <legend>图层管理</legend>
+        <button type="button" className="seg-btn" onClick={resetLayout}>
+          重置布局
+        </button>
+      </fieldset>
       <fieldset>
         <legend>编辑视图</legend>
         <div className={base.choices}>
@@ -97,7 +113,7 @@ export default function SwipeCollageControls({ photo, photos, settings, onSettin
             aria-pressed={settings.view === 'spread'}
             onClick={() => update('view', 'spread')}
           >
-            全画布
+            返回全画布
           </button>
           <button aria-pressed={settings.view === 'page'} onClick={() => update('view', 'page')}>
             单屏放大

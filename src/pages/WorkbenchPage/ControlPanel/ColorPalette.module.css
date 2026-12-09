@@ -1,5 +1,6 @@
-.box { display: flex; flex-direction: column; gap: 8px; }
-.dots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.dot { width: 100%; aspect-ratio: 1; border: 1px solid var(--line-dark); transition: transform 0.16s ease, box-shadow 0.16s ease; }
-.dot:hover { z-index: 1; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(20, 24, 31, 0.12); }
-.hint { color: var(--muted); font-size: 8px; line-height: 1.45; }
+.box { display: flex; flex-direction: column; gap: 6px; }
+.dots { display: flex; flex-wrap: wrap; gap: 8px; }
+.dot { width: 26px; height: 26px; border: 2px solid transparent; border-radius: 50%; transition: transform .25s; }
+.dot:hover, .dot[aria-pressed='true'] { transform: scale(1.12); }
+.dot[aria-pressed='true'] { border-color: var(--accent); }
+.hint { color: var(--text-muted); font-size: 11px; }

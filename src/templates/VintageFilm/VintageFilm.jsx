@@ -26,6 +26,7 @@ const VintageFilm = forwardRef(function VintageFilm({ imageSrc, settings }, ref)
       <div className={styles.frame} style={{ borderColor: textColor }}>
         <img className={styles.image} src={imageSrc} alt="" draggable={false} />
       </div>
+      {settings.dateText && <div className={styles.dateStamp}>{settings.dateText}</div>}
       {textContent && (
         <p
           className={styles.text}

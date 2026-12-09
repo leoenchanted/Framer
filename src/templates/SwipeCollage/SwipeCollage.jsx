@@ -135,6 +135,9 @@ export default forwardRef(function SwipeCollage({ settings, photos }, ref) {
     dispatch({ type: 'UPDATE_SETTING', payload: { key: 'currentPage', value: index } });
     dispatch({ type: 'UPDATE_SETTING', payload: { key: 'view', value: 'page' } });
   }
+  function openSpread() {
+    dispatch({ type: 'UPDATE_SETTING', payload: { key: 'view', value: 'spread' } });
+  }
   function newText() {
     setTextDialog({
       ...textDefaults,
@@ -146,6 +149,38 @@ export default forwardRef(function SwipeCollage({ settings, photos }, ref) {
   }
   return (
     <section className={styles.editor} aria-label="跨屏画布编辑器">
+      <div className="stage-float-bar swipe-screen-picker" role="group" aria-label="分屏预览">
+        <button
+          type="button"
+          className={'seg-btn' + (overview ? ' active' : '')}
+          aria-pressed={overview}
+          onClick={openSpread}
+        >
+          全画布
+        </button>
+        {Array.from({ length: Math.min(spread.count, 6) }, (_, index) => {
+          const active = !overview && settings.currentPage === index;
+          return (
+            <button
+              type="button"
+              key={index}
+              className={'seg-btn' + (active ? ' active' : '')}
+              aria-pressed={active}
+              onClick={() => openPage(index)}
+            >
+              第{index + 1}屏
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className={'seg-btn' + (clean ? ' active' : '')}
+          aria-pressed={clean}
+          onClick={() => setClean(!clean)}
+        >
+          净预览
+        </button>
+      </div>
       <div className={styles.toolbar} role="toolbar" aria-label="画布工具">
         <button onClick={newText}>
           <b aria-hidden="true">T</b> 添加文字
@@ -182,9 +217,6 @@ export default forwardRef(function SwipeCollage({ settings, photos }, ref) {
           onClick={editor.redo}
         >
           ↷
-        </button>
-        <button aria-pressed={clean} onClick={() => setClean(!clean)}>
-          净预览
         </button>
       </div>
       <div className={styles.workspace}>

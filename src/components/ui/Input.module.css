@@ -1,4 +1,12 @@
 .wrapper { display: flex; flex-direction: column; gap: 6px; }
-.label { color: var(--muted); font-size: 8px; }
-.input { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid var(--line-dark); outline: none; background: #ffffff; color: var(--ink); font-size: 10px; transition: 0.18s ease; }
-.input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(48, 92, 255, 0.08); }
+.label { color: var(--text-muted); font-size: 11.5px; }
+.input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--btn-ghost-bg);
+  color: var(--text);
+  font-size: 12.5px;
+}
+.input:focus { border-color: var(--text); }

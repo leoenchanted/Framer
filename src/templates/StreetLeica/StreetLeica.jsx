@@ -11,6 +11,7 @@ const StreetLeica = forwardRef(function StreetLeica({ imageSrc, settings }, ref)
     fontFamily = 'Space Grotesk',
   } = settings;
 
+  const footerColor = settings.darkTheme ? '#FAF9F6' : textColor;
   const fontSizeMap = { small: '11px', medium: '16px', large: '24px' };
 
   return (
@@ -26,12 +27,15 @@ const StreetLeica = forwardRef(function StreetLeica({ imageSrc, settings }, ref)
     >
       <img className={styles.image} src={imageSrc} alt="" draggable={false} />
       <div className={styles.divider} style={{ borderColor: textColor + '33' }} />
-      <div className={styles.textRow}>
+      <div
+        className={styles.textRow}
+        style={settings.darkTheme ? { background: '#121218', padding: '12px 14px' } : undefined}
+      >
         {textContent && (
           <p
             className={styles.text}
             style={{
-              color: textColor,
+              color: footerColor,
               fontSize: fontSizeMap[fontSize] || '16px',
               fontFamily: fontFamily,
             }}

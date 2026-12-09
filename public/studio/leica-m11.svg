@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470">
+  <defs>
+    <linearGradient id="body" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#2a2a30"/>
+      <stop offset=".18" stop-color="#19191d"/>
+      <stop offset="1" stop-color="#121215"/>
+    </linearGradient>
+  </defs>
+  <rect y="37.6" width="760" height="432.4" rx="22" fill="url(#body)"/>
+  <rect x="45.6" width="668.8" height="65.8" rx="12" fill="#24242a"/>
+  <circle cx="653.6" cy="159.8" r="34.2" fill="#383840"/>
+  <circle cx="653.6" cy="263.2" r="45.6" fill="#383840"/>
+  <rect x="85.2" y="106.8" width="483.2" height="303.4" rx="8" fill="#08080a"/>
+  <text x="380" y="56.4" text-anchor="middle" fill="#fff" opacity=".45" font-family="sans-serif" font-size="18" font-weight="600">LEICA M11</text>
+</svg>

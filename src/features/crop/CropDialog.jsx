@@ -73,15 +73,7 @@ function getDraggedImagePosition({ event, rect, dragState }) {
   };
 }
 
-function CropStage({
-  imageSrc,
-  imageDimensions,
-  paneRatio,
-  cropX,
-  cropY,
-  cropZoom,
-  onCropChange,
-}) {
+function CropStage({ imageSrc, imageDimensions, paneRatio, cropX, cropY, cropZoom, onCropChange }) {
   const stageRef = useRef(null);
   const dragRef = useRef(null);
 
@@ -153,7 +145,7 @@ export default function CropDialog({
   showLayoutDirection = true,
 }) {
   const [draft, setDraft] = useState(() => normalizeCropValue(value));
-  const cropOptions = aspectOptions.filter((option) => option.value !== 'auto');
+  const cropOptions = aspectOptions.filter(option => option.value !== 'auto');
   const paneRatio = getPaneRatio ? getPaneRatio(draft) : 4 / 3;
 
   useEffect(() => {
@@ -161,7 +153,7 @@ export default function CropDialog({
   }, [open, value]);
 
   function updateDraft(nextValues) {
-    setDraft((current) => ({ ...current, ...nextValues }));
+    setDraft(current => ({ ...current, ...nextValues }));
   }
 
   function resetCrop() {
@@ -192,19 +184,14 @@ export default function CropDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      label="照片裁切"
-      className={styles.cropDialog}
-    >
-      <div className={styles.cropDialogHeader}>
+    <Dialog open={open} onClose={onClose} label="照片裁切" className={`wide ${styles.cropDialog}`}>
+      <div className="modal-head">
         <div>
-          <p className={styles.cropEyebrow}>CROP FRAME</p>
-          <h2>照片裁切</h2>
+          <h2 className="modal-title">裁切取景</h2>
         </div>
         <button
-          className={styles.cropClose}
+          className="modal-close"
+          data-cursor="magnet"
           type="button"
           onClick={onClose}
           aria-label="关闭裁切窗口"
@@ -216,7 +203,7 @@ export default function CropDialog({
       <div className={styles.toolbarGroup}>
         <div className={styles.cropLabel}>比例</div>
         <div className={styles.cropButtonRow}>
-          {cropOptions.map((option) => (
+          {cropOptions.map(option => (
             <Button
               key={option.value}
               variant={draft.aspectPreset === option.value ? 'dark' : 'default'}
@@ -268,29 +255,19 @@ export default function CropDialog({
         min={1}
         max={3}
         step={0.01}
-        onChange={(v) => updateDraft({ cropZoom: v })}
+        onChange={v => updateDraft({ cropZoom: v })}
       />
       <div className={styles.cropActions}>
-        <Button
-          variant="default"
-          className="small"
-          onClick={resetCrop}
-        >
-          居中
+        <Button variant="default" onClick={resetCrop}>
+          重置
         </Button>
       </div>
 
       <div className={styles.cropDialogActions}>
-        <Button
-          variant="default"
-          onClick={onClose}
-        >
+        <Button variant="default" onClick={onClose}>
           取消
         </Button>
-        <Button
-          variant="dark"
-          onClick={applyCrop}
-        >
+        <Button variant="dark" onClick={applyCrop}>
           应用裁切
         </Button>
       </div>

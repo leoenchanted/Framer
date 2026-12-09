@@ -5,50 +5,6 @@
   overflow: auto;
 }
 
-.cropDialogHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 15px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--paper-rule);
-}
-
-.cropDialogHeader h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 0.9;
-}
-
-.cropEyebrow {
-  margin: 0 0 6px;
-  color: var(--accent-blue);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-}
-
-.cropClose {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  border: 1px solid var(--text-muted);
-  background: #ffffff;
-  color: var(--text-dark);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1;
-  transition: 0.16s ease;
-}
-
-.cropClose:hover {
-  border-color: var(--text-dark);
-  background: var(--surface);
-}
-
 .toolbarGroup {
   display: grid;
   gap: 8px;
@@ -66,7 +22,8 @@
   width: min(100%, calc(min(58svh, 560px) * var(--crop-pane-ratio, 1.333)));
   max-height: min(58svh, 560px);
   margin-inline: auto;
-  border: 1px solid var(--text-dark);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   background-color: #111111;
   background-repeat: no-repeat;
   overflow: hidden;
@@ -139,10 +96,6 @@
   .cropDialog {
     width: 100%;
     max-height: 92svh;
-  }
-
-  .cropDialogHeader h2 {
-    font-size: 22px;
   }
 
   .cropDialogActions {

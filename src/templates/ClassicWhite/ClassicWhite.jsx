@@ -25,7 +25,7 @@ const ClassicWhite = forwardRef(function ClassicWhite({ imageSrc, settings }, re
       }}
     >
       <img className={styles.image} src={imageSrc} alt="" draggable={false} />
-      {textContent && (
+      {settings.showExif !== false && textContent && (
         <p
           className={styles.text}
           style={{

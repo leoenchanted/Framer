@@ -1,10 +1,7 @@
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import { useEditor } from '../../../context/EditorContext.jsx';
-import UploadButton from './UploadButton.jsx';
 import SettingsGroup from './SettingsGroup.jsx';
 import ColorPalette from './ColorPalette.jsx';
-import ExportButton from './ExportButton.jsx';
-import ExportDialog from './ExportDialog.jsx';
 import Button from '../../../components/ui/Button.jsx';
 import ColorPicker from '../../../components/ui/ColorPicker.jsx';
 import Input from '../../../components/ui/Input.jsx';
@@ -12,10 +9,9 @@ import RangeSlider from '../../../components/ui/RangeSlider.jsx';
 import { getReadableTextColor } from '../../../utils/colorContrast.js';
 import styles from './ControlPanel.module.css';
 
-export default function ControlPanel({ template, canExport }) {
+export default function ControlPanel({ template, panelRef }) {
   const { state, dispatch } = useEditor();
   const { settings, extractedColors, imageBlobUrl, imageDimensions } = state;
-  const [showExport, setShowExport] = useState(false);
 
   const { Controls: TemplateControls } = template;
   const hiddenBaseControls = new Set(template.hiddenBaseControls || []);
@@ -45,16 +41,13 @@ export default function ControlPanel({ template, canExport }) {
   }
 
   return (
-    <aside className={styles.panel} data-inspector-scroll>
-      <div className={styles.header}>
-        <strong>参数</strong>
-        <span className={styles.badge}>{template.name}</span>
-      </div>
-
-      <div className={styles.assetSection}>
-        <UploadButton multiple={template.batch} queueLabel={template.queueLabel} demoPhotos={template.demoPhotos} />
-      </div>
-
+    <aside
+      className="editor-inspector"
+      id="editor-inspector"
+      ref={panelRef}
+      data-inspector-scroll
+      aria-label="模板参数"
+    >
       {isBaseControlVisible('padding') && (
         <SettingsGroup label="基础边框宽度 (Base Padding)">
           <RangeSlider
@@ -62,17 +55,14 @@ export default function ControlPanel({ template, canExport }) {
             min={20}
             max={400}
             step={10}
-            onChange={(v) => update('padding', v)}
+            onChange={v => update('padding', v)}
           />
         </SettingsGroup>
       )}
 
       {isBaseControlVisible('bgColor') && (
         <SettingsGroup label="画布底色 (Border Color)">
-          <ColorPicker
-            value={settings.bgColor || '#ffffff'}
-            onChange={(v) => update('bgColor', v)}
-          />
+          <ColorPicker value={settings.bgColor || '#ffffff'} onChange={v => update('bgColor', v)} />
         </SettingsGroup>
       )}
 
@@ -80,7 +70,7 @@ export default function ControlPanel({ template, canExport }) {
         <SettingsGroup label="文本颜色 (Text Color)">
           <ColorPicker
             value={settings.textColor || '#000000'}
-            onChange={(v) => update('textColor', v)}
+            onChange={v => update('textColor', v)}
           />
         </SettingsGroup>
       )}
@@ -89,7 +79,9 @@ export default function ControlPanel({ template, canExport }) {
         <SettingsGroup label="文本内容 (Text Metadata)">
           <Input
             value={settings.textContent || ''}
-            onChange={(v) => imageBlobUrl ? editMetadata('textContent', v) : update('textContent', v)}
+            onChange={v =>
+              imageBlobUrl ? editMetadata('textContent', v) : update('textContent', v)
+            }
             placeholder="输入自定义文字..."
           />
         </SettingsGroup>
@@ -98,7 +90,7 @@ export default function ControlPanel({ template, canExport }) {
       {isBaseControlVisible('fontSize') && (
         <SettingsGroup label="字体大小 (Font Size)">
           <div className={styles.fontSizeRow}>
-            {['small', 'medium', 'large'].map((size) => (
+            {['small', 'medium', 'large'].map(size => (
               <Button
                 key={size}
                 variant={settings.fontSize === size ? 'dark' : 'default'}
@@ -127,20 +119,13 @@ export default function ControlPanel({ template, canExport }) {
 
       {!template.hidePalette && extractedColors.length > 0 && (
         <SettingsGroup label="智能提取画面主色 (Smart Palette)">
-          <ColorPalette
-            colors={extractedColors}
-            onSelect={handlePaletteSelect}
-          />
+          <ColorPalette colors={extractedColors} onSelect={handlePaletteSelect} />
         </SettingsGroup>
       )}
 
-      {template.minPhotos && state.photos.length < template.minPhotos && <small>导入至少 {template.minPhotos} 张照片即可导出胶卷。</small>}
-      <ExportButton onClick={() => setShowExport(true)} disabled={!canExport} />
-
-      <ExportDialog template={template}
-        open={showExport}
-        onClose={() => setShowExport(false)}
-      />
+      {template.minPhotos && state.photos.length < template.minPhotos && (
+        <small>导入至少 {template.minPhotos} 张照片即可导出胶卷。</small>
+      )}
     </aside>
   );
 }

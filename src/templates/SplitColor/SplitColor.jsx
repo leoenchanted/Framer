@@ -1,7 +1,11 @@
 import { forwardRef } from 'react';
+import { getReadableTextColor } from '../../utils/colorContrast.js';
 import styles from './SplitColor.module.css';
 
-const SplitColor = forwardRef(function SplitColor({ imageSrc, settings }, ref) {
+const SplitColor = forwardRef(function SplitColor(
+  { imageSrc, settings, extractedColors = [] },
+  ref
+) {
   const {
     bgColor = '#ffffff',
     textColor = '#ffffff',
@@ -46,6 +50,15 @@ const SplitColor = forwardRef(function SplitColor({ imageSrc, settings }, ref) {
       <div className={styles.imageBlock} style={{ flex: `0 0 ${100 - splitRatio}%` }}>
         <img className={styles.image} src={imageSrc} alt="" draggable={false} />
       </div>
+      {settings.showHex && (
+        <div className={styles.swatchStrip}>
+          {(extractedColors.length ? extractedColors : [splitColor]).map((color, i) => (
+            <span key={i} style={{ backgroundColor: color, color: getReadableTextColor(color) }}>
+              {color.toUpperCase()}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 });

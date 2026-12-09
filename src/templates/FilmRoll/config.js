@@ -8,7 +8,6 @@ export default {
   collection: true,
   pngOnly: true,
   queueLabel: '胶卷帧序',
-  demoPhotos: ['ridge', 'lake', 'valley'],
   emptyHint: '导入一组照片，开始排列胶卷。',
   minPhotos: 3,
   hidePalette: true,

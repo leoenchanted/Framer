@@ -19,6 +19,14 @@ export const shells = [
     ratio: 308 / 221,
     screen: [9, 54, 53, 42],
   },
+  {
+    id: 'leica-m11',
+    name: 'Leica M11',
+    brand: 'leica',
+    url: '/studio/leica-m11.svg',
+    ratio: 760 / 470,
+    screen: [12, 24, 62, 62],
+  },
 ];
 
 export function matchesCameraBrand(shell, make = '') {

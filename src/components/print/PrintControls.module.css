@@ -5,12 +5,15 @@
 }
 .controls fieldset {
   border: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
   min-width: 0;
 }
 .controls legend,
 .controls label {
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 400;
 }
 .controls legend {
   margin-bottom: 8px;
@@ -31,14 +34,18 @@
   width: 100%;
   height: 38px;
   padding: 5px 8px;
-  border: 1px solid var(--line-dark);
-  border-radius: 0;
-  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--btn-ghost-bg);
   color: var(--text-dark);
   accent-color: var(--blue);
 }
 .controls input[type='range'] {
   padding: 0;
+  height: 4px;
+  border: 0;
+  background: var(--border-strong);
+  margin-block: 8px;
 }
 .controls details {
   border-block: 1px solid var(--line);
@@ -57,17 +64,18 @@
 }
 .choices button,
 .pager button {
-  border: 1px solid var(--line-dark);
-  background: var(--surface-raised);
-  font-size: 13px;
-  min-height: 38px;
-  padding: 6px 10px;
-  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--btn-ghost-bg);
+  font-size: 12px;
+  min-height: 32px;
+  padding: 7px 8px;
+  color: var(--text-muted);
 }
 .choices button[aria-pressed='true'] {
-  background: var(--text-dark);
-  color: #fff;
-  border-color: var(--text-dark);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-bg);
 }
 .pager {
   justify-content: space-between;

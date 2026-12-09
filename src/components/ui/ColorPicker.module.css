@@ -1,4 +1,4 @@
 .wrapper { display: flex; align-items: center; gap: 9px; }
-.swatch { position: relative; width: 36px; height: 36px; flex: 0 0 auto; overflow: hidden; border: 1px solid var(--line-dark); cursor: pointer; }
+.swatch { position: relative; width: 26px; height: 26px; flex: none; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 50%; cursor: pointer; }
 .input { position: absolute; left: 50%; top: 50%; width: 200%; height: 200%; border: 0; opacity: 0; cursor: pointer; transform: translate(-50%, -50%); }
-.hex { min-width: 0; color: var(--ink-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; }
+.hex { min-width: 0; color: var(--text-muted); font: 12px var(--font-mono); letter-spacing: .04em; }

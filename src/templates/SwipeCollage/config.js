@@ -14,7 +14,6 @@ export default {
   batch: true,
   collection: true,
   queueLabel: '照片顺序',
-  demoPhotos: ['ridge'],
   emptyHint: '导入一张全景或一组照片，开始跨屏排版。',
   fitPreview: true,
   previewEmpty: true,
