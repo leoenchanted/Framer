@@ -30,8 +30,10 @@ export function usePhotoProcessing(photos, templateId, dispatch) {
           templateId === 'film-roll' || templateId === 'swipe-collage'
             ? [{}, []]
             : await Promise.all([
-                readPhotoExif(file),
-                extractColorsFromImage(image, 5).catch(() => []),
+                templateId === 'single-character' ? {} : readPhotoExif(file),
+                extractColorsFromImage(image, 5, {
+                  dominantFirst: templateId === 'single-character',
+                }).catch(() => []),
               ]);
         if (!cancelled)
           dispatch({

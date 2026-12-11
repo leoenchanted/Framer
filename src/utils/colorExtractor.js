@@ -1,4 +1,4 @@
-export function extractColorsFromImage(imgElement, count = 5) {
+export function extractColorsFromImage(imgElement, count = 5, { dominantFirst = false } = {}) {
   return new Promise((resolve, reject) => {
     try {
       const canvas = document.createElement('canvas');
@@ -22,11 +22,12 @@ export function extractColorsFromImage(imgElement, count = 5) {
       for (let y = 0; y < h; y += step) {
         for (let x = 0; x < w; x += step) {
           const i = (y * w + x) * 4;
+          if (dominantFirst && imageData[i + 3] === 0) continue;
           pixels.push([imageData[i], imageData[i + 1], imageData[i + 2]]);
         }
       }
 
-      const palette = quantizeColors(pixels, count);
+      const palette = quantizeColors(pixels, count, dominantFirst);
       resolve(palette);
     } catch (err) {
       reject(err);
@@ -34,7 +35,7 @@ export function extractColorsFromImage(imgElement, count = 5) {
   });
 }
 
-function quantizeColors(pixels, k) {
+function quantizeColors(pixels, k, dominantFirst) {
   if (pixels.length === 0) return ['#000000'];
 
   let centroids = [pixels[Math.floor(Math.random() * pixels.length)]];
@@ -71,6 +72,7 @@ function quantizeColors(pixels, k) {
 
   const clusters = Array.from({ length: k }, () => []);
   pixels.forEach((p, i) => clusters[assignments[i]].push(p));
+  if (dominantFirst) clusters.sort((a, b) => b.length - a.length);
 
   const result = clusters
     .filter((c) => c.length > 0)

@@ -15,6 +15,7 @@ const categories = [
   ['color', '色彩'],
   ['social', '社媒'],
   ['collage', '拼图'],
+  ['type', '文字'],
   ['film', '胶片'],
   ['camera', '相机'],
 ];

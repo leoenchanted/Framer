@@ -104,6 +104,15 @@ export default function TemplateSample({ id }) {
           />
         </div>
       );
+    case 'single-character':
+      return (
+        <div className="pv-character-print">
+          <img src="/studio/sample-coast.jpg" alt="" loading="lazy" />
+          <span>
+            静<i>。</i>
+          </span>
+        </div>
+      );
     default:
       return (
         <div

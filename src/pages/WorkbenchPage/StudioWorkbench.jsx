@@ -31,7 +31,10 @@ export default function StudioWorkbench({ template }) {
   const hasContent =
     state.photos.length >= (template.minPhotos || 1) ||
     template.hasOverlayContent?.(state.settings);
-  const canExport = hasContent && state.photos.every(photo => photo.ready);
+  const canExport =
+    hasContent &&
+    state.photos.every(photo => photo.ready) &&
+    (template.canExport?.(state.settings) ?? true);
   const back = location.state?.returnTo || (template.visibility === 'hidden' ? '/hide' : '/');
   const choosePhoto = () => input.current.click();
   const exportPhoto = () => setShowExport(true);
