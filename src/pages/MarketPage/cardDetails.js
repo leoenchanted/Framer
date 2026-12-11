@@ -39,7 +39,7 @@ const cards = [
     id: 'single-character',
     category: 'type',
     accentRGB: [0.78, 0.49, 0.37],
-    tags: ['一个汉字', '图片吸色', '自由拉伸'],
+    tags: ['单字短句', '图片吸色', '自由拉伸'],
     desc: '一个字，一个句号。用照片的颜色写一句话，直接拖动位置和字形。',
   },
   // Lab (#/hide)

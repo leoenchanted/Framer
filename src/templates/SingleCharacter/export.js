@@ -2,12 +2,11 @@ import { loadImageFromUrl } from '../../utils/imageUtils.js';
 import { getQualitySizeScale } from '../PaletteCard/paletteCardLayout.js';
 import {
   characterFont,
-  firstHan,
-  measureGlyph,
+  measureSentence,
   period,
   sentenceBox,
   sentenceColor,
-  sentenceUnits,
+  sentenceText,
 } from './characterLayout.js';
 
 export default async function exportSingleCharacter({
@@ -16,10 +15,10 @@ export default async function exportSingleCharacter({
   settings,
   quality,
 }) {
-  const glyph = firstHan(settings.character);
-  if (!glyph) throw new Error('输入一个汉字后再导出。');
+  const text = sentenceText(settings.character);
+  if (!text) throw new Error('输入文字后再导出。');
   const photo = await loadImageFromUrl(imageBlobUrl, 20000);
-  await document.fonts?.load(characterFont, glyph).catch(() => {});
+  await document.fonts?.load(characterFont, text).catch(() => {});
   const image = { width: photo.naturalWidth, height: photo.naturalHeight };
   const scale =
     Math.min(
@@ -38,16 +37,16 @@ export default async function exportSingleCharacter({
     ctx.fillRect(0, 0, image.width, image.height);
   }
   ctx.drawImage(photo, 0, 0);
-  const box = sentenceBox(image, settings.characterPose);
-  const metrics = measureGlyph(glyph);
+  const metrics = measureSentence(text);
+  const box = sentenceBox(image, settings.characterPose, metrics);
   ctx.translate(box.x, box.y);
-  ctx.scale(box.width / sentenceUnits.width, box.height / sentenceUnits.height);
+  ctx.scale(box.width / metrics.width, box.height / metrics.height);
   ctx.fillStyle = ctx.strokeStyle = sentenceColor(settings, extractedColors);
   ctx.font = characterFont;
-  ctx.fillText(glyph, metrics.x, metrics.y);
+  ctx.fillText(text, metrics.x, metrics.y);
   ctx.lineWidth = period.stroke;
   ctx.beginPath();
-  ctx.arc(period.x, period.y, period.radius - period.stroke / 2, 0, 2 * Math.PI);
+  ctx.arc(metrics.periodX, period.y, period.radius - period.stroke / 2, 0, 2 * Math.PI);
   ctx.stroke();
   return canvas;
 }

@@ -1,46 +1,43 @@
-import { useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import SettingsGroup from '../../pages/WorkbenchPage/ControlPanel/SettingsGroup.jsx';
 import StudioSwatches from '../../components/ui/StudioSwatches.jsx';
-import { defaultPose, firstHan, sentenceColor, stretchRange } from './characterLayout.js';
+import { defaultPose, sentenceColor, stretchRange } from './characterLayout.js';
 import styles from './SingleCharacter.module.css';
 
-function CharacterInput({ glyph, onChange }) {
+function CharacterInput({ value, onChange }) {
   const composing = useRef(false);
-  const [draft, setDraft] = useState(null);
-  const invalid = (draft ?? glyph) === '' && !composing.current;
+  const firstFocus = useRef(true);
+  const hint = useId();
   return (
     <>
       <div className={styles.characterInput}>
         <input
           className="field-input"
-          aria-label="输入一个汉字"
-          aria-invalid={invalid}
-          value={draft ?? glyph}
+          aria-label="单字句文字"
+          aria-describedby={hint}
+          defaultValue={value}
           autoComplete="off"
-          onFocus={event => event.currentTarget.select()}
+          onFocus={event => {
+            if (!firstFocus.current) return;
+            firstFocus.current = false;
+            event.currentTarget.select();
+          }}
           onCompositionStart={() => {
             composing.current = true;
           }}
           onCompositionEnd={event => {
             composing.current = false;
-            setDraft(null);
-            const text = event.currentTarget.value;
-            // IMEs may append their result to the old glyph when there is no selection.
-            onChange(
-              firstHan(
-                glyph && text.startsWith(glyph) && text !== glyph ? text.slice(glyph.length) : text
-              )
-            );
+            onChange(event.currentTarget.value);
           }}
           onChange={event => {
-            const text = event.currentTarget.value;
-            if (composing.current || event.nativeEvent.isComposing) setDraft(text);
-            else onChange(firstHan(text));
+            if (!composing.current) onChange(event.currentTarget.value);
           }}
         />
         <span aria-label="固定句号">。</span>
       </div>
-      {invalid && <p className={styles.hint}>输入一个汉字后即可导出。</p>}
+      <p className={styles.hint} id={hint}>
+        建议输入一个汉字，也可以写英文单词。
+      </p>
     </>
   );
 }
@@ -58,7 +55,7 @@ export default function SingleCharacterControls({
     <>
       <SettingsGroup label="单字句">
         <CharacterInput
-          glyph={settings.character}
+          value={settings.character}
           onChange={value => onSettingChange('character', value)}
         />
       </SettingsGroup>

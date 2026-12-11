@@ -5,12 +5,11 @@ import { frameCallback } from '../../utils/frameCallback.js';
 import {
   characterFont,
   dragSentence,
-  firstHan,
-  measureGlyph,
+  measureSentence,
   period,
   sentenceBox,
   sentenceColor,
-  sentenceUnits,
+  sentenceText,
 } from './characterLayout.js';
 import styles from './SingleCharacter.module.css';
 
@@ -64,13 +63,13 @@ function CharacterCanvas({ imageSrc, imageDimensions, settings, extractedColors,
   const [picking, setPicking] = useState(false);
   const [sample, setSample] = useState(null);
   const [clean, setClean] = useState(false);
-  const [readyGlyph, setReadyGlyph] = useState(null);
+  const [loadedText, setLoadedText] = useState(null);
   const image = imageDimensions || decoded || { width: 4, height: 3 };
   const pose = settings.characterPose;
-  const glyph = firstHan(settings.character);
+  const text = sentenceText(settings.character);
   const color = sentenceColor(settings, extractedColors);
-  const box = sentenceBox(image, draft || pose);
-  const metrics = useMemo(() => glyph && measureGlyph(glyph), [glyph, readyGlyph]);
+  const metrics = useMemo(() => measureSentence(text), [text, loadedText]);
+  const box = sentenceBox(image, draft || pose, metrics);
   const moveFrame = useMemo(
     () => frameCallback((active, x, y) => setDraft(movedPose(active, x, y))),
     []
@@ -85,18 +84,18 @@ function CharacterCanvas({ imageSrc, imageDimensions, settings, extractedColors,
   );
 
   useEffect(() => {
-    if (!glyph || !document.fonts) return;
+    if (!text || !document.fonts) return;
     let current = true;
     document.fonts
-      .load(characterFont, glyph)
+      .load(characterFont, text)
       .then(() => {
-        if (current) setReadyGlyph(glyph);
+        if (current) setLoadedText(text);
       })
       .catch(() => {});
     return () => {
       current = false;
     };
-  }, [glyph]);
+  }, [text]);
 
   useEffect(
     () => () => {
@@ -232,7 +231,7 @@ function CharacterCanvas({ imageSrc, imageDimensions, settings, extractedColors,
                   })
                 }
               />
-              {glyph && (
+              {text && (
                 <div
                   className={styles.layer}
                   style={{
@@ -253,11 +252,11 @@ function CharacterCanvas({ imageSrc, imageDimensions, settings, extractedColors,
                   <div
                     className={styles.sentence}
                     role="img"
-                    aria-label={glyph + '。'}
+                    aria-label={text + '。'}
                     style={{
-                      width: sentenceUnits.width,
-                      height: sentenceUnits.height,
-                      transform: `scale(${(box.width * scale) / sentenceUnits.width}, ${(box.height * scale) / sentenceUnits.height})`,
+                      width: metrics.width,
+                      height: metrics.height,
+                      transform: `scale(${(box.width * scale) / metrics.width}, ${(box.height * scale) / metrics.height})`,
                     }}
                   >
                     <span
@@ -265,18 +264,18 @@ function CharacterCanvas({ imageSrc, imageDimensions, settings, extractedColors,
                       aria-hidden="true"
                       style={{
                         font: characterFont,
-                        lineHeight: '100px',
+                        lineHeight: metrics.height + 'px',
                         left: metrics.x,
                         top: metrics.y - metrics.baseline,
                       }}
                     >
-                      {glyph}
+                      {text}
                     </span>
                     <span
                       className={styles.period}
                       aria-hidden="true"
                       style={{
-                        left: period.x - period.radius,
+                        left: metrics.periodX - period.radius,
                         top: period.y - period.radius,
                         width: period.radius * 2,
                         height: period.radius * 2,

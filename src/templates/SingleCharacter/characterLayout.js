@@ -1,15 +1,17 @@
 export const characterFace = '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
 export const characterFont = '600 100px ' + characterFace;
-export const sentenceUnits = { width: 142, height: 100 };
-export const period = { x: 124, y: 83, radius: 13, stroke: 5 };
+const em = 100;
+export const period = { inset: 18, y: 83, radius: 13, stroke: 5 };
 export const stretchRange = { min: 35, max: 255 };
 export const defaultPose = { x: 0.79, y: 0.78, width: 100, height: 86 };
 
-const singleHan = /[\p{Unified_Ideograph}\u3007][\uFE00-\uFE0F\u{E0100}-\u{E01EF}]?/u;
 const handleEdges = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1], both: [1, 1] };
+const ending = /[。\s]/u;
 
-export function firstHan(value = '') {
-  return value.match(singleHan)?.[0] || '';
+export function sentenceText(value = '') {
+  let end = value.length;
+  while (end > 0 && ending.test(value[end - 1])) end--;
+  return value.slice(0, end).trimStart();
 }
 
 export function sentenceColor(settings, palette = []) {
@@ -20,10 +22,13 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-export function sentenceBox(image, pose) {
-  const unit = (Math.min(image.width, image.height) * 0.25) / 100;
-  const unitWidth = (sentenceUnits.width * unit) / 100;
-  const unitHeight = (sentenceUnits.height * unit) / 100;
+export function sentenceBox(image, pose, sentence) {
+  const scale = Math.min(
+    (Math.min(image.width, image.height) * 0.25) / em,
+    image.width / (sentence.width * (stretchRange.max / 100))
+  );
+  const unitWidth = (sentence.width * scale) / 100;
+  const unitHeight = (sentence.height * scale) / 100;
   const width = unitWidth * pose.width;
   const height = unitHeight * pose.height;
   const x = clamp(pose.x * image.width - width / 2, 0, image.width - width);
@@ -78,19 +83,24 @@ export function dragSentence(image, pose, start, handle, dx, dy) {
 
 let measure;
 
-export function measureGlyph(glyph) {
+export function measureSentence(text) {
   measure ??= document.createElement('canvas').getContext('2d');
   measure.font = characterFont;
-  const metrics = measure.measureText(glyph);
+  const metrics = measure.measureText(text);
   const left = metrics.actualBoundingBoxLeft ?? 0;
   const right = metrics.actualBoundingBoxRight ?? metrics.width;
   const top = metrics.actualBoundingBoxAscent ?? 80;
   const bottom = metrics.actualBoundingBoxDescent ?? 10;
+  const textWidth = Math.max(em, Math.ceil(metrics.width), Math.ceil(left + right));
+  const width = textWidth + 42;
   const baseline =
-    (100 + (metrics.fontBoundingBoxAscent ?? 90) - (metrics.fontBoundingBoxDescent ?? 10)) / 2;
+    (em + (metrics.fontBoundingBoxAscent ?? 90) - (metrics.fontBoundingBoxDescent ?? 10)) / 2;
   return {
-    x: (100 + left - right) / 2,
-    y: 50 + (top - bottom) / 2,
+    width,
+    height: em,
+    x: (textWidth + left - right) / 2,
+    y: (em + top - bottom) / 2,
     baseline,
+    periodX: width - period.inset,
   };
 }
