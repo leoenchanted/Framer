@@ -99,11 +99,7 @@ html, body {
   body.custom-cursor-on .specimen {
     cursor: none !important;
   }
-  body.custom-cursor-on input[type="text"],
-  body.custom-cursor-on input[type="number"],
-  body.custom-cursor-on input[type="range"],
-  body.custom-cursor-on select,
-  body.custom-cursor-on textarea {
+  body.custom-cursor-on :is(input, select, textarea, [contenteditable]) {
     cursor: auto !important;
   }
 }
@@ -116,7 +112,7 @@ html, body {
   pointer-events: none;
   z-index: 99999;
   display: none;
-  will-change: transform, width, height, opacity;
+  will-change: translate, opacity;
 }
 @media (hover: hover) and (pointer: fine) {
   body.custom-cursor-on #opt-cursor-dot,
@@ -133,7 +129,7 @@ html, body {
   margin-top: -7px;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.2s ease, transform 0.15s ease;
+  transition: opacity 0.2s ease;
 }
 #opt-cursor-dot::before,
 #opt-cursor-dot::after {
@@ -217,8 +213,7 @@ html, body {
   margin-top: -27px;
   border-radius: 6px;
   border-color: var(--accent);
-  background: rgba(17, 18, 21, 0.78);
-  backdrop-filter: blur(4px);
+  background: rgba(17, 18, 21, 0.86);
 }
 #opt-cursor-ring.state-card .cur-label {
   opacity: 1;
@@ -249,6 +244,10 @@ html, body {
 #opt-cursor-ring.state-dim,
 #opt-cursor-dot.state-dim {
   opacity: 0.12 !important;
+}
+body.mode-editor #opt-cursor-ring.state-dim,
+body.mode-editor #opt-cursor-dot.state-dim {
+  visibility: hidden;
 }
 
 @keyframes afLock {

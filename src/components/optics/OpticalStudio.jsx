@@ -105,14 +105,16 @@ export function OpticalStudio({ children }) {
     return () => context.revert();
   }, [reduced]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const query = matchMedia('(hover: hover) and (pointer: fine)');
     let unmount;
     const sync = () => {
       unmount?.();
       unmount =
         !reduced && query.matches
-          ? mountOpticalCursor(dot.current, ring.current, ringLabel.current, coordinate.current)
+          ? mountOpticalCursor(dot.current, ring.current, ringLabel.current, coordinate.current, {
+              editor,
+            })
           : undefined;
     };
     sync();
@@ -121,7 +123,7 @@ export function OpticalStudio({ children }) {
       query.removeEventListener('change', sync);
       unmount?.();
     };
-  }, [reduced]);
+  }, [editor, reduced]);
 
   useEffect(() => {
     const mask = aperture.current;
