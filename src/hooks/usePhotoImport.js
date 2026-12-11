@@ -26,7 +26,7 @@ export function usePhotoImport(template) {
       if (!file.type || file.type.startsWith('image/')) valid.push(file);
       else errors.push(file.name + ' 不是图片文件。');
     }
-    const photos = (template.batch ? valid : valid.slice(0, 1)).map(file => {
+    const photos = valid.map(file => {
       const url = createBlobUrl(file);
       return { id: url, file, url, ready: false, colors: [], edits: {} };
     });
@@ -34,7 +34,7 @@ export function usePhotoImport(template) {
       if (errors.length) dispatch({ type: 'IMPORT_ERRORS', payload: errors });
       return;
     }
-    dispatch({ type: 'UPLOAD_IMAGE', payload: { photos, append: template.batch, errors } });
+    dispatch({ type: 'UPLOAD_IMAGE', payload: { photos, errors } });
     if (
       sample &&
       template.id === 'palette-card' &&
@@ -54,7 +54,7 @@ export function usePhotoImport(template) {
     setLoadingDemo(true);
     try {
       const files = await Promise.all(
-        (template.batch ? samples : samples.slice(0, 1)).map(async ([key, name]) => {
+        (template.demoBatch ? samples : samples.slice(0, 1)).map(async ([key, name]) => {
           const response = await fetch(`/studio/sample-${key}.jpg`, { signal: request.signal });
           if (!response.ok) throw new Error('Sample unavailable');
           return new File([await response.blob()], name + '.jpg', { type: 'image/jpeg' });

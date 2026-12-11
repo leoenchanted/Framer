@@ -1,10 +1,23 @@
+import { useLayoutEffect, useRef } from 'react';
 import { useEditor } from '../../context/EditorContext.jsx';
 
 const queueType = 'application/x-framekit-photo';
 
-export default function PhotoQueue({ label, multiple, onImport }) {
+export default function PhotoQueue({ label, onImport }) {
   const { state, dispatch } = useEditor();
   const { photos, activeId, errors } = state;
+  const multiple = photos.length > 1;
+  const queue = useRef(null);
+  const add = useRef(null);
+  const active = useRef(null);
+  useLayoutEffect(() => {
+    if (!active.current) return;
+    const bar = queue.current.getBoundingClientRect();
+    const item = active.current.getBoundingClientRect();
+    const left = add.current.getBoundingClientRect().right + 10;
+    const right = bar.right - 8;
+    queue.current.scrollLeft += Math.min(0, item.left - left) + Math.max(0, item.right - right);
+  }, [activeId]);
   function select(id) {
     dispatch({ type: 'SELECT_PHOTO', payload: id });
   }
@@ -18,11 +31,17 @@ export default function PhotoQueue({ label, multiple, onImport }) {
           {errors.join(' ')}
         </div>
       )}
-      <section className="photo-queue-bar" id="photo-queue-bar" aria-label={label || '照片队列'}>
+      <section
+        className="photo-queue-bar"
+        id="photo-queue-bar"
+        aria-label={label || '照片队列'}
+        ref={queue}
+      >
         <button
           type="button"
           className="queue-add-btn"
           id="queue-add-btn"
+          ref={add}
           data-cursor="magnet"
           onClick={onImport}
           aria-label="添加照片"
@@ -35,6 +54,7 @@ export default function PhotoQueue({ label, multiple, onImport }) {
           return (
             <div
               key={photo.id}
+              ref={photo.id === activeId ? active : null}
               className={'queue-item' + (photo.id === activeId ? ' active' : '')}
               onDragOver={event => {
                 if (event.dataTransfer.types.includes(queueType)) event.preventDefault();

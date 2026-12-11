@@ -25,6 +25,26 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+export function exportOutputs(template, { photos, sharedSettings }) {
+  if (template.collection) {
+    const count = template.outputCount(photos, sharedSettings);
+    const ready = photos.every(photo => photo.ready);
+    return Array.from({ length: count }, (_, index) => ({
+      id: index,
+      index,
+      label: count === 1 ? '成片' : `第 ${index + 1} ${template.outputUnit}`,
+      ready,
+    }));
+  }
+  return photos.map((photo, index) => ({
+    id: photo.id,
+    index,
+    label: photo.file.name,
+    ready: photo.ready,
+    photo,
+  }));
+}
+
 export function useExport(template) {
   const { state } = useEditor();
   const [progress, setProgress] = useState('');
@@ -37,13 +57,12 @@ export function useExport(template) {
       mounted.current = false;
     };
   }, []);
-  async function executeExport(quality, all) {
-    if (busy.current) return false;
+  async function executeExport(quality, outputs) {
+    if (busy.current || !outputs.length || outputs.some(output => !output.ready)) return false;
     busy.current = true;
     setError('');
     const { photos, sharedSettings } = state;
-    const selection = template.collection || !all ? [state.photo] : photos;
-    const count = template.outputCount?.(photos, sharedSettings) || selection.length;
+    const count = outputs.length;
     const png = template.pngOnly || quality === 1;
     const extension = png ? 'png' : 'jpg';
     const chunks = [];
@@ -56,10 +75,11 @@ export function useExport(template) {
         : null;
     try {
       const bounds = document.querySelector('[data-preview-bounds]')?.getBoundingClientRect();
-      for (let index = 0; index < count; index++) {
+      for (const [position, output] of outputs.entries()) {
         if (!mounted.current) return false;
-        setProgress('正在导出 ' + (index + 1) + ' / ' + count);
-        const photo = template.collection ? selection[0] : selection[index];
+        setProgress('正在导出 ' + (position + 1) + ' / ' + count);
+        const { index } = output;
+        const photo = template.collection ? state.photo : output.photo;
         const settings = photoSettings(sharedSettings, photo, template.id);
         let previewWidth = bounds?.width;
         if (template.id === 'palette-card' && bounds) {
@@ -78,7 +98,12 @@ export function useExport(template) {
               page: index,
               previewWidth,
             })
-          : await (await import('./exportPreview.js')).exportPreview(settings, quality);
+          : await (await import('./exportPreview.jsx')).exportPreview(template.Component, {
+              photo,
+              settings,
+              quality,
+              bounds,
+            });
         const blob = await encode(canvas, png, quality);
         canvas.width = canvas.height = 1;
         const base = template.collection

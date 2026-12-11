@@ -1,10 +1,47 @@
+import { Suspense } from 'react';
+import { createRoot } from 'react-dom/client';
 import html2canvas from 'html2canvas';
 import { getQualitySizeScale } from '../templates/PaletteCard/paletteCardLayout.js';
 
-export async function exportPreview(settings, quality) {
-  const previewEl = document.querySelector('[data-template-root]');
-  if (!previewEl) throw new Error('No preview element found');
+export async function exportPreview(Template, { photo, settings, quality, bounds }) {
+  const host = document.createElement('div');
+  host.className = 'stage-preview-frame';
+  host.setAttribute('aria-hidden', 'true');
+  host.inert = true;
+  Object.assign(host.style, {
+    position: 'fixed',
+    left: '-9999px',
+    top: '0',
+    width: `${bounds?.width || window.innerWidth}px`,
+    height: `${bounds?.height || window.innerHeight}px`,
+  });
+  document.body.appendChild(host);
+  let root;
+  try {
+    const preview = await new Promise((resolve, reject) => {
+      root = createRoot(host, { onUncaughtError: reject });
+      root.render(
+        <Suspense fallback={null}>
+          <Template
+            ref={resolve}
+            photo={photo}
+            imageSrc={photo.url}
+            imageDimensions={photo.dimensions}
+            extractedColors={photo.colors}
+            settings={settings}
+          />
+        </Suspense>
+      );
+    });
+    await Promise.all([...preview.querySelectorAll('img')].map(img => img.decode()));
+    return await capturePreview(preview, settings, quality);
+  } finally {
+    root?.unmount();
+    host.remove();
+  }
+}
 
+async function capturePreview(previewEl, settings, quality) {
   // Clone the preview for off-screen rendering at full resolution
   const clone = previewEl.cloneNode(true);
   const exportMode = clone.dataset.exportMode || '';

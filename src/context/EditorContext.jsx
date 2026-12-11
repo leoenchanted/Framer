@@ -22,16 +22,14 @@ function reducer(state, { type, payload }) {
         currentTemplateId: payload.templateId,
         settings: { ...payload.defaultSettings },
       };
-    case 'UPLOAD_IMAGE': {
-      const photos = payload.append ? [...state.photos, ...payload.photos] : payload.photos;
+    case 'UPLOAD_IMAGE':
       return {
         ...state,
-        photos,
+        photos: [...state.photos, ...payload.photos],
         errors: payload.errors,
         activeId: payload.photos[0].id,
         activeOverlayId: null,
       };
-    }
     case 'IMPORT_ERRORS':
       return { ...state, errors: payload };
     case 'SELECT_PHOTO':

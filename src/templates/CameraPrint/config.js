@@ -4,7 +4,7 @@ export default {
   tag: 'CAMERA NOTES',
   visibility: 'public',
   fitPreview: true,
-  batch: true,
+  demoBatch: true,
   order: 4,
   hidePalette: true,
   description: '把照片嵌进实体机背屏幕，并在下方冲印完整画面与拍摄参数。',

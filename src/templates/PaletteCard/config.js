@@ -2,7 +2,7 @@ const config = {
   id: 'palette-card',
   name: '主色吸取卡片',
   tag: 'PALETTE CARD',
-  batch: true,
+  demoBatch: true,
   hidePalette: true,
   order: 0,
   visibility: 'public',

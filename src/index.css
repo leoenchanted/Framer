@@ -782,6 +782,9 @@ body.mode-editor .top-nav { display: none; }
 }
 .tpl-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 386px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -810,6 +813,7 @@ body.mode-editor .top-nav { display: none; }
 .tpl-preview-box {
   position: relative;
   height: 214px;
+  flex-shrink: 0;
   border-radius: var(--radius-md);
   background: var(--preview-bg);
   border: 1px solid var(--border);
@@ -922,17 +926,45 @@ body.mode-editor .top-nav { display: none; }
   gap: 12px;
   transform: translateZ(14px);
 }
+.tpl-meta > div { min-width: 0; }
 .tpl-title {
   font-family: var(--font-serif);
   font-size: 22px;
   font-weight: 500;
   color: var(--text);
   margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tpl-desc {
   font-size: 12.5px;
   color: var(--text-muted);
   line-height: 1.55;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.tpl-desc-tooltip {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 10px);
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+}
+.tpl-card:has(.tpl-card-link:focus-visible) .tpl-desc-tooltip { visibility: visible; }
+@media (hover: hover) {
+  .tpl-card:hover .tpl-desc-tooltip { visibility: visible; }
 }
 .tpl-info-btn {
   flex-shrink: 0;
@@ -955,16 +987,19 @@ body.mode-editor .top-nav { display: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 10px;
+  gap: 8px;
   transform: translateZ(10px);
 }
-.tpl-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tpl-tags { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
 .tpl-tag {
   font-size: 11px;
   color: var(--text-muted);
   border: 1px solid var(--border);
   padding: 2px 9px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 .tpl-arrow {
   font-family: var(--font-mono);
@@ -1164,12 +1199,16 @@ body.mode-editor .top-nav { display: none; }
   overflow-x: auto;
 }
 .queue-add-btn {
+  position: sticky;
+  left: 0;
+  z-index: 1;
   width: 56px;
   height: 56px;
   flex-shrink: 0;
   border-radius: 8px;
   border: 1px dashed var(--border-strong);
-  background: var(--btn-ghost-bg);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--surface);
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
@@ -1587,6 +1626,43 @@ body.mode-editor, html:has(body.mode-editor) { overflow: hidden; }
 .export-quality:focus-within { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 .export-quality > .tabular-nums { font-size: 11px; opacity: .7; }
 .export-scope { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; white-space: nowrap; font-size: 12px; }
+.export-picker {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.export-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.export-picker-list {
+  max-height: min(208px, 33dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.export-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.export-picker-row + .export-picker-row { border-top: 1px solid var(--border); }
+.export-picker-row:has(input:checked) { background: var(--btn-ghost-bg); }
+.export-picker-row:has(input:disabled) { color: var(--text-muted); cursor: default; }
+.export-picker-row input { flex: none; margin: 0; accent-color: var(--accent); }
+.export-picker-row img { flex: none; width: 32px; height: 28px; object-fit: cover; border-radius: 3px; }
+.export-picker-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.export-picker-status { flex: none; margin-left: auto; font-size: 11px; }
 .export-extra { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
 
 @media (hover: none), (pointer: coarse) {

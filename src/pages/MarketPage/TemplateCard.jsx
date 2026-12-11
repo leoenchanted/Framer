@@ -1,12 +1,29 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { OpticalLink, useOptics } from '../../components/optics/OpticalStudio.jsx';
 import TemplateSample from './TemplateSample.jsx';
 
 export default function TemplateCard({ template, details, routeState, onInfo }) {
+  const description = details?.desc || template.description;
+  const descriptionId = useId();
+  const descriptionNode = useRef(null);
+  const [truncated, setTruncated] = useState(false);
   const card = useRef(null);
   const tilt = useRef(null);
   const { reduced, setAccent } = useOptics();
+
+  useLayoutEffect(() => {
+    const node = descriptionNode.current;
+    const measure = () => setTruncated(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    document.fonts?.addEventListener('loadingdone', measure);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener('loadingdone', measure);
+    };
+  }, [description]);
 
   useLayoutEffect(() => {
     if (reduced) return;
@@ -58,8 +75,15 @@ export default function TemplateCard({ template, details, routeState, onInfo }) 
         <div className="tpl-meta">
           <div>
             <h3 className="tpl-title">{template.name}</h3>
-            <p className="tpl-desc">{details?.desc || template.description}</p>
+            <p className="tpl-desc" id={descriptionId} ref={descriptionNode}>
+              {description}
+            </p>
           </div>
+          {truncated && (
+            <p className="tpl-desc-tooltip" aria-hidden="true">
+              {description}
+            </p>
+          )}
           <button
             className="tpl-info-btn"
             type="button"
@@ -88,6 +112,7 @@ export default function TemplateCard({ template, details, routeState, onInfo }) 
           to={'/edit/' + template.id}
           state={routeState}
           aria-label={template.name}
+          aria-describedby={descriptionId}
         />
       </article>
     </div>

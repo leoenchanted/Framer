@@ -33,7 +33,9 @@ export default function StudioWorkbench({ template }) {
     template.hasOverlayContent?.(state.settings);
   const canExport =
     hasContent &&
-    state.photos.every(photo => photo.ready) &&
+    (template.collection
+      ? state.photos.every(photo => photo.ready)
+      : state.photos.some(photo => photo.ready)) &&
     (template.canExport?.(state.settings) ?? true);
   const back = location.state?.returnTo || (template.visibility === 'hidden' ? '/hide' : '/');
   const choosePhoto = () => input.current.click();
@@ -57,7 +59,7 @@ export default function StudioWorkbench({ template }) {
         type="file"
         id="image-upload"
         accept="image/*,.heic,.heif"
-        multiple={template.batch}
+        multiple
         ref={input}
         hidden
         onChange={event => {
@@ -192,20 +194,17 @@ export default function StudioWorkbench({ template }) {
             onDemo={loadDemo}
             loadingDemo={loadingDemo}
           />
-          <PhotoQueue
-            multiple={template.batch}
-            label={template.queueLabel}
-            onImport={choosePhoto}
-          />
+          <PhotoQueue label={template.queueLabel} onImport={choosePhoto} />
         </section>
         <ControlPanel template={template} panelRef={inspector} />
       </div>
-      <ExportDialog
-        template={template}
-        open={showExport}
-        onClose={() => setShowExport(false)}
-        onSuccess={() => showToast('成片导出完成')}
-      />
+      {showExport && (
+        <ExportDialog
+          template={template}
+          onClose={() => setShowExport(false)}
+          onSuccess={() => showToast('成片导出完成')}
+        />
+      )}
     </main>
   );
 }

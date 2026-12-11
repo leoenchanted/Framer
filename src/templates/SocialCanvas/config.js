@@ -3,7 +3,7 @@ const config = {
   name: '社媒画布',
   tag: 'SOCIAL CANVAS',
   visibility: 'public',
-  batch: true,
+  demoBatch: true,
   hidePalette: true,
   order: 1,
   description:
